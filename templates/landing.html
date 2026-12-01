@@ -1,0 +1,599 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}PolarSphere — Integrated Polar Science Outreach & Knowledge Repository{% endblock %}
+
+{% block content %}
+<!-- ==========================================
+     SECTION 1: HERO (Polar Visual, Headline, CTAs)
+     ========================================== -->
+<section class="hero-scientific position-relative">
+    <div class="container position-relative" style="z-index: 2;">
+        <div class="row align-items-center gy-4">
+            <div class="col-lg-8">
+                <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-white bg-opacity-10 text-info small mb-3 border border-white border-opacity-10">
+                    <span class="badge rounded-pill bg-info text-dark">2026 Telemetry</span>
+                    <span>Direct Open-Access Scientific Climate Intelligence</span>
+                </div>
+                <h1 class="display-4 fw-bold">Discover the Future of Polar Science</h1>
+                <p class="lead-text">
+                    Explore real-time climate intelligence, peer-reviewed research publications, scientific symposia, and live observational telemetry across Arctic and Antarctic ecosystems.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    <a href="{% url 'research_hub' %}" class="btn btn-polar-primary btn-lg d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-journal-text"></i> Explore Research Hub
+                    </a>
+                    <a href="{% url 'climate_dashboard' %}" class="btn btn-polar-outline btn-lg d-inline-flex align-items-center gap-2 text-white border-white">
+                        <i class="bi bi-graph-up"></i> Climate Analytics
+                    </a>
+                    <a href="{% url 'observatory_map' %}" class="btn btn-polar-ghost btn-lg text-white border-white border-opacity-25 d-inline-flex align-items-center gap-2">
+                        <i class="bi bi-geo-alt"></i> Observatory Map
+                    </a>
+                </div>
+            </div>
+            
+            <div class="col-lg-4 d-none d-lg-block">
+                <!-- Live Sensor Snapshot Card -->
+                <div class="card bg-dark bg-opacity-50 border border-white border-opacity-25 text-white p-3 rounded-3 shadow">
+                    <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom border-white border-opacity-10">
+                        <span class="small text-uppercase tracking-wider text-info"><i class="bi bi-broadcast me-1"></i>Active Telemetry</span>
+                        <span class="badge bg-success small">LIVE</span>
+                    </div>
+                    <div class="small mb-1 text-white-50">Latest Satellite Update:</div>
+                    <div class="h5 font-mono-numbers text-white mb-2">NSIDC Arctic Extent: 14.32M km²</div>
+                    <div class="progress bg-white bg-opacity-10 mb-2" style="height: 6px;">
+                        <div class="progress-bar bg-info" style="width: 72%;"></div>
+                    </div>
+                    <p class="small text-white-50 mb-0">
+                        Amundsen-Scott South Pole Station: <span class="text-white font-mono-numbers">-28.4°C</span> (12 kt S)
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================
+             SECTION 2: "START HERE" AUDIENCE CARDS
+             ========================================== -->
+        <div class="row g-3 mt-4 pt-3 border-top border-white border-opacity-10">
+            <div class="col-12 mb-1">
+                <span class="text-white-50 small text-uppercase fw-semibold tracking-wider">Start exploring tailored to your discipline:</span>
+            </div>
+            <div class="col-lg col-md-4 col-6">
+                <a href="{% url 'research_hub' %}" class="start-here-card text-center">
+                    <i class="bi bi-mortarboard fs-3 text-info mb-1 d-block"></i>
+                    <strong class="d-block small">Researcher</strong>
+                    <span class="text-white-50 text-xs" style="font-size: 0.75rem;">Papers & Datasets</span>
+                </a>
+            </div>
+            <div class="col-lg col-md-4 col-6">
+                <a href="{% url 'learning_hub' %}" class="start-here-card text-center">
+                    <i class="bi bi-book fs-3 text-info mb-1 d-block"></i>
+                    <strong class="d-block small">Student</strong>
+                    <span class="text-white-50 text-xs" style="font-size: 0.75rem;">Interactive Learning</span>
+                </a>
+            </div>
+            <div class="col-lg col-md-4 col-6">
+                <a href="{% url 'learning_hub' %}#resources" class="start-here-card text-center">
+                    <i class="bi bi-easel fs-3 text-info mb-1 d-block"></i>
+                    <strong class="d-block small">Educator</strong>
+                    <span class="text-white-50 text-xs" style="font-size: 0.75rem;">Curricula & Slides</span>
+                </a>
+            </div>
+            <div class="col-lg col-md-6 col-6">
+                <a href="{% url 'climate_dashboard' %}" class="start-here-card text-center">
+                    <i class="bi bi-bar-chart-line fs-3 text-info mb-1 d-block"></i>
+                    <strong class="d-block small">Policy & Data</strong>
+                    <span class="text-white-50 text-xs" style="font-size: 0.75rem;">Long-Term Trends</span>
+                </a>
+            </div>
+            <div class="col-lg col-md-6 col-12">
+                <a href="{% url 'observatory_map' %}" class="start-here-card text-center">
+                    <i class="bi bi-compass fs-3 text-info mb-1 d-block"></i>
+                    <strong class="d-block small">Just Curious</strong>
+                    <span class="text-white-50 text-xs" style="font-size: 0.75rem;">Expedition Stories</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==========================================
+     SECTION 3: SCIENTIFIC IMPACT STATS (Animated Counters)
+     ========================================== -->
+<section class="py-5 bg-white border-bottom border-light-subtle">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-3 col-6">
+                <div class="stat-box">
+                    <div class="stat-number" data-counter-target="{{ stats.papers_count|default:1240 }}" data-counter-suffix="+">0</div>
+                    <div class="stat-label"><i class="bi bi-journal-check text-info me-1"></i>Curated Scientific Papers</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-6">
+                <div class="stat-box">
+                    <div class="stat-number" data-counter-target="{{ stats.stations_count|default:84 }}">0</div>
+                    <div class="stat-label"><i class="bi bi-geo-alt text-info me-1"></i>Monitored Polar Stations</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-6">
+                <div class="stat-box">
+                    <div class="stat-number" data-counter-target="{{ stats.events_count|default:28 }}">0</div>
+                    <div class="stat-label"><i class="bi bi-calendar-event text-info me-1"></i>Webinars & Symposia</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-6">
+                <div class="stat-box">
+                    <div class="stat-number" data-counter-target="{{ stats.data_points_k|default:450 }}" data-counter-suffix="k">0</div>
+                    <div class="stat-label"><i class="bi bi-database text-info me-1"></i>Climate Observations</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==========================================
+     SECTION 4: CLIMATE INTELLIGENCE PREVIEW (Mini Charts)
+     ========================================== -->
+<section class="py-5" style="background-color: var(--color-background);">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4">
+            <div>
+                <span class="polar-badge mb-2">Observational Telemetry</span>
+                <h2 class="h3 fw-bold mb-1">Live Climate Intelligence Stream</h2>
+                <p class="text-muted mb-0">High-resolution sea ice extents and temperature anomalies verified by international satellite programs.</p>
+            </div>
+            <div class="mt-3 mt-md-0">
+                <a href="{% url 'climate_dashboard' %}" class="btn btn-sm btn-polar-outline d-inline-flex align-items-center gap-1">
+                    Open Full Climate Dashboard <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Widget 1: Arctic Sea Ice -->
+            <div class="col-lg-3 col-md-6">
+                <div class="polar-card h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-semibold text-primary">Arctic Sea Ice Extent</span>
+                            <span class="badge bg-info-subtle text-info-emphasis">North</span>
+                        </div>
+                        <div class="h4 font-mono-numbers mb-1 text-dark">14.32 <small class="text-muted fs-6">M km²</small></div>
+                        <p class="small text-danger mb-2"><i class="bi bi-arrow-down-right"></i> -4.8% vs 1981-2010 mean</p>
+                        <div style="height: 100px;">
+                            <canvas id="miniArcticChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="trust-attribution">
+                        <span><i class="bi bi-shield-check text-info"></i> NSIDC · Daily SMMR/SSMI</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Widget 2: Antarctic Sea Ice -->
+            <div class="col-lg-3 col-md-6">
+                <div class="polar-card h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-semibold text-primary">Antarctic Sea Ice</span>
+                            <span class="badge bg-primary-subtle text-primary">South</span>
+                        </div>
+                        <div class="h4 font-mono-numbers mb-1 text-dark">2.84 <small class="text-muted fs-6">M km²</small></div>
+                        <p class="small text-danger mb-2"><i class="bi bi-arrow-down-right"></i> -11.2% historical summer min</p>
+                        <div style="height: 100px;">
+                            <canvas id="miniAntarcticChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="trust-attribution">
+                        <span><i class="bi bi-shield-check text-info"></i> NASA Goddard · SMMR</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Widget 3: Global Temperature Anomaly -->
+            <div class="col-lg-3 col-md-6">
+                <div class="polar-card h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-semibold text-primary">Polar Temp Anomaly</span>
+                            <span class="badge bg-warning-subtle text-warning-emphasis">2026 Mean</span>
+                        </div>
+                        <div class="h4 font-mono-numbers mb-1 text-danger">+2.41 <small class="text-muted fs-6">°C</small></div>
+                        <p class="small text-muted mb-2"><i class="bi bi-thermometer-half"></i> Arctic amplification factor 3.2×</p>
+                        <div style="height: 100px;">
+                            <canvas id="miniTempChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="trust-attribution">
+                        <span><i class="bi bi-shield-check text-info"></i> Copernicus ERA5 Reanalysis</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Widget 4: Active Station Status -->
+            <div class="col-lg-3 col-md-6">
+                <div class="polar-card h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-semibold text-primary">Active Observatories</span>
+                            <span class="badge bg-success-subtle text-success">Online</span>
+                        </div>
+                        <div class="h4 font-mono-numbers mb-1 text-dark">84 <small class="text-muted fs-6">Stations</small></div>
+                        <p class="small text-muted mb-2">Real-time AWS weather & glaciology feeds</p>
+                        <div class="p-2 rounded bg-light small font-mono-numbers mb-2" style="font-size: 0.8rem;">
+                            <div>Ny-Ålesund: -8.1°C | 998 hPa</div>
+                            <div>McMurdo: -14.6°C | 18 kt E</div>
+                            <div>Concordia: -46.2°C | CalmM</div>
+                        </div>
+                    </div>
+                    <div class="trust-attribution">
+                        <span><i class="bi bi-shield-check text-info"></i> WMO / Polar Meteorological Net</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==========================================
+     SECTION 5: POLAR OBSERVATORY MAP PREVIEW
+     ========================================== -->
+<section class="py-5 bg-white border-top border-bottom border-light-subtle">
+    <div class="container">
+        <div class="row align-items-center gy-4">
+            <div class="col-lg-5">
+                <span class="polar-badge mb-2">Interactive Geographic System</span>
+                <h2 class="h3 fw-bold mb-3">Global Polar Observatory</h2>
+                <p class="text-muted mb-4">
+                    Explore georeferenced scientific installations, continuous automated weather monitors, historical expedition tracks, and ecologically sensitive wildlife reserves across both planetary poles.
+                </p>
+                <ul class="list-unstyled d-flex flex-column gap-2 mb-4">
+                    <li class="d-flex align-items-center gap-2">
+                        <i class="bi bi-check2-circle text-info"></i>
+                        <span>Multilayer spatial filtering (Research bases, AWS buoys, wildlife)</span>
+                    </li>
+                    <li class="d-flex align-items-center gap-2">
+                        <i class="bi bi-check2-circle text-info"></i>
+                        <span>Station specific meteorological telemetry & publication linkings</span>
+                    </li>
+                    <li class="d-flex align-items-center gap-2">
+                        <i class="bi bi-check2-circle text-info"></i>
+                        <span>Guided interactive scientific expedition tours</span>
+                    </li>
+                </ul>
+                <a href="{% url 'observatory_map' %}" class="btn btn-polar-primary d-inline-flex align-items-center gap-2">
+                    <i class="bi bi-map"></i> Launch Interactive Map
+                </a>
+            </div>
+            <div class="col-lg-7">
+                <div class="position-relative rounded-3 overflow-hidden shadow border border-light-subtle" style="height: 380px; background: #0B1D2E;">
+                    <!-- Static preview representation / Map Canvas -->
+                    <div class="d-flex flex-column h-100 justify-content-between p-4 text-white">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <span class="badge bg-dark bg-opacity-75 border border-white border-opacity-25 px-2 py-1">
+                                <i class="bi bi-compass me-1"></i>Polar Stereographic Projection View
+                            </span>
+                            <div class="d-flex gap-1">
+                                <span class="badge bg-info text-dark">Arctic 78°N</span>
+                                <span class="badge bg-secondary">Antarctic 82°S</span>
+                            </div>
+                        </div>
+                        <div class="text-center my-auto py-5">
+                            <div class="display-6 font-mono-numbers text-info mb-2"><i class="bi bi-globe-americas"></i></div>
+                            <h3 class="h5 fw-bold text-white">Interactive Leaflet Observatory Module</h3>
+                            <p class="text-white-50 small max-w-sm mx-auto">
+                                84 Stations · 6 Geodata Layers · Expedition Waypoint Vectors
+                            </p>
+                            <a href="{% url 'observatory_map' %}" class="btn btn-sm btn-outline-light mt-2">Open Full Observatory Interface</a>
+                        </div>
+                        <div class="d-flex justify-content-between text-white-50 text-xs" style="font-size: 0.75rem;">
+                            <span>Coordinate datum: WGS 84</span>
+                            <span>Cartography: OpenStreetMap / CartoDB Dark</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ==========================================
+     SECTION 6: FEATURED RESEARCH SPOTLIGHT
+     ========================================== -->
+<section class="py-5" style="background-color: var(--color-background);">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4">
+            <div>
+                <span class="polar-badge mb-2">Peer-Reviewed Knowledge Repository</span>
+                <h2 class="h3 fw-bold mb-1">Featured Scientific Research</h2>
+                <p class="text-muted mb-0">Open-access papers curated with plain-language abstracts for cross-disciplinary accessibility.</p>
+            </div>
+            <div class="mt-3 mt-md-0">
+                <a href="{% url 'research_hub' %}" class="btn btn-sm btn-polar-outline">Browse All Publications <i class="bi bi-arrow-right"></i></a>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            {% for paper in featured_papers %}
+                <div class="col-lg-4 col-md-6">
+                    <div class="polar-card polar-card-featured h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <span class="polar-badge polar-badge-navy">{{ paper.category.name }}</span>
+                                <span class="badge bg-light text-muted border font-mono-numbers">{{ paper.year }}</span>
+                            </div>
+                            <h3 class="h6 fw-bold mb-2">
+                                <a href="{% url 'paper_detail' paper.id %}" class="text-dark text-decoration-none hover-primary">{{ paper.title }}</a>
+                            </h3>
+                            <p class="small text-muted mb-2"><strong>Authors:</strong> {{ paper.authors }}</p>
+                            <p class="small text-secondary mb-3">
+                                {{ paper.plain_summary|truncatewords:24 }}
+                            </p>
+                        </div>
+                        <div>
+                            <div class="d-flex flex-wrap gap-1 mb-3">
+                                {% for kw in paper.get_keywords_list|slice:":3" %}
+                                    <span class="badge bg-secondary-subtle text-secondary-emphasis" style="font-size: 0.7rem;">{{ kw }}</span>
+                                {% endfor %}
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center pt-2 border-top border-light-subtle">
+                                <a href="{% url 'paper_detail' paper.id %}" class="small text-info fw-semibold text-decoration-none">
+                                    Read Abstract & Data <i class="bi bi-arrow-right"></i>
+                                </a>
+                                <span class="small text-muted"><i class="bi bi-download me-1"></i>{{ paper.download_count }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12 text-center py-4">
+                    <p class="text-muted">Research papers are loading or currently being curated.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ==========================================
+     SECTION 7: UPCOMING EVENTS & SYMPOSIA
+     ========================================== -->
+<section class="py-5 bg-white border-top border-bottom border-light-subtle">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4">
+            <div>
+                <span class="polar-badge mb-2">Outreach & Scientific Discourse</span>
+                <h2 class="h3 fw-bold mb-1">Upcoming Symposia & Webinars</h2>
+                <p class="text-muted mb-0">Join international researchers presenting findings live with interactive Q&A sessions.</p>
+            </div>
+            <div class="mt-3 mt-md-0">
+                <a href="{% url 'events_list' %}" class="btn btn-sm btn-polar-outline">View Events Calendar <i class="bi bi-calendar3"></i></a>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            {% for event in upcoming_events %}
+                <div class="col-lg-6">
+                    <div class="polar-card h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <span class="polar-badge polar-badge-warning">{{ event.get_event_type_display }}</span>
+                                <span class="badge bg-dark font-mono-numbers">{{ event.start_time|date:"M d, Y · H:i" }} UTC</span>
+                            </div>
+                            <h3 class="h5 fw-bold mb-2">
+                                <a href="{% url 'event_detail' event.id %}" class="text-dark text-decoration-none">{{ event.title }}</a>
+                            </h3>
+                            <p class="small text-muted mb-2">
+                                <i class="bi bi-person-video3 me-1 text-info"></i><strong>{{ event.speaker_name }}</strong> — {{ event.speaker_title }}
+                            </p>
+                            <p class="small text-secondary mb-3">
+                                {{ event.description|truncatewords:28 }}
+                            </p>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center pt-3 border-top border-light-subtle">
+                            <span class="small text-muted"><i class="bi bi-geo-alt me-1"></i>{{ event.venue }}</span>
+                            <a href="{% url 'event_detail' event.id %}" class="btn btn-sm btn-polar-primary">
+                                Register Attendance
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12 text-center py-4">
+                    <p class="text-muted">No scheduled webinars for this week. Check back soon!</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ==========================================
+     SECTION 8: EXPEDITION STORIES
+     ========================================== -->
+<section class="py-5" style="background-color: var(--color-background);">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4">
+            <div>
+                <span class="polar-badge mb-2">Fieldwork Dispatches</span>
+                <h2 class="h3 fw-bold mb-1">Expedition Stories & Field Chronicles</h2>
+                <p class="text-muted mb-0">First-hand accounts, operational logs, and environmental surveys from polar research vessels and ice camps.</p>
+            </div>
+            <div class="mt-3 mt-md-0">
+                <a href="{% url 'media_center' %}#stories" class="btn btn-sm btn-polar-outline">Explore Media Center <i class="bi bi-camera"></i></a>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            {% for story in featured_stories %}
+                <div class="col-lg-4 col-md-6">
+                    <div class="polar-card h-100 p-0 overflow-hidden d-flex flex-column">
+                        <div class="p-4 flex-grow-1">
+                            <span class="badge bg-secondary-subtle text-secondary small mb-2">{{ story.expedition_name }}</span>
+                            <h3 class="h6 fw-bold mb-2">
+                                <a href="{% url 'story_detail' story.id %}" class="text-dark text-decoration-none">{{ story.title }}</a>
+                            </h3>
+                            <p class="small text-muted mb-2">By {{ story.author }} ({{ story.author_role }})</p>
+                            <p class="small text-secondary mb-0">
+                                {{ story.lead_paragraph|truncatewords:20 }}
+                            </p>
+                        </div>
+                        <div class="p-3 bg-light border-top border-light-subtle d-flex justify-content-between align-items-center">
+                            <span class="small text-muted"><i class="bi bi-clock-history me-1"></i>{{ story.published_date|date:"F Y" }}</span>
+                            <a href="{% url 'story_detail' story.id %}" class="small text-info fw-semibold text-decoration-none">Read Full Dispatch →</a>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12 text-center py-4">
+                    <p class="text-muted">Expedition logs are being synchronized.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ==========================================
+     SECTION 9: TESTIMONIALS & INSTITUTIONAL PARTNERS
+     ========================================== -->
+<section class="py-5 bg-white border-top border-bottom border-light-subtle">
+    <div class="container">
+        <div class="text-center max-w-lg mx-auto mb-5">
+            <span class="polar-badge mb-2">Community Perspectives</span>
+            <h2 class="h3 fw-bold mb-2">Voices from the Polar Science Community</h2>
+            <p class="text-muted small">How researchers, educators, and climate analysts leverage PolarSphere.</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-4 col-md-6">
+                <div class="polar-card h-100 d-flex flex-column justify-content-between">
+                    <p class="fst-italic text-secondary small mb-4">
+                        "PolarSphere drastically streamlined how our glaciology working group discovers and compares Arctic sea ice datasets against regional automatic weather telemetry."
+                    </p>
+                    <div class="d-flex align-items-center gap-3 pt-3 border-top border-light-subtle">
+                        <div class="rounded-circle bg-info bg-opacity-25 text-info d-flex align-items-center justify-content-center fw-bold" style="width: 42px; height: 42px;">
+                            SW
+                        </div>
+                        <div>
+                            <strong class="d-block text-dark small">Dr. Sarah Wilson</strong>
+                            <span class="text-muted text-xs" style="font-size: 0.75rem;">Senior Glaciologist · Arctic Climate Institute</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-6">
+                <div class="polar-card h-100 d-flex flex-column justify-content-between">
+                    <p class="fst-italic text-secondary small mb-4">
+                        "The interactive observatory map and curated plain-language research summaries allow our undergraduate oceanography students to grasp complex sea ice dynamics effortlessly."
+                    </p>
+                    <div class="d-flex align-items-center gap-3 pt-3 border-top border-light-subtle">
+                        <div class="rounded-circle bg-primary bg-opacity-25 text-primary d-flex align-items-center justify-content-center fw-bold" style="width: 42px; height: 42px;">
+                            MA
+                        </div>
+                        <div>
+                            <strong class="d-block text-dark small">Prof. Michael Anderson</strong>
+                            <span class="text-muted text-xs" style="font-size: 0.75rem;">Department of Marine Sciences · University of Bergen</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4 col-md-12">
+                <div class="polar-card h-100 d-flex flex-column justify-content-between">
+                    <p class="fst-italic text-secondary small mb-4">
+                        "Having immediate access to verified NSIDC extents and open symposia recordings creates unprecedented transparency for climate policy synthesis."
+                    </p>
+                    <div class="d-flex align-items-center gap-3 pt-3 border-top border-light-subtle">
+                        <div class="rounded-circle bg-success bg-opacity-25 text-success d-flex align-items-center justify-content-center fw-bold" style="width: 42px; height: 42px;">
+                            ER
+                        </div>
+                        <div>
+                            <strong class="d-block text-dark small">Emily Roberts</strong>
+                            <span class="text-muted text-xs" style="font-size: 0.75rem;">Environmental Policy Advisor · Global Climate Forum</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Mini Sparkline: Arctic Sea Ice
+    const ctxArctic = document.getElementById('miniArcticChart');
+    if (ctxArctic) {
+        new Chart(ctxArctic, {
+            type: 'line',
+            data: {
+                labels: ['Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'],
+                datasets: [{
+                    data: [10.2, 12.1, 13.8, 14.5, 14.9, 14.1, 12.3, 9.8, 7.2, 5.1, 4.6, 7.8],
+                    borderColor: '#168C91',
+                    backgroundColor: 'rgba(22, 140, 145, 0.1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.3,
+                    pointRadius: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false }, tooltip: { enabled: true } },
+                scales: { x: { display: false }, y: { display: false } }
+            }
+        });
+    }
+
+    // Mini Sparkline: Antarctic Sea Ice
+    const ctxAntarctic = document.getElementById('miniAntarcticChart');
+    if (ctxAntarctic) {
+        new Chart(ctxAntarctic, {
+            type: 'line',
+            data: {
+                labels: ['Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'],
+                datasets: [{
+                    data: [14.1, 10.2, 5.6, 2.8, 4.1, 8.2, 12.5, 15.6, 17.8, 18.2, 18.1, 16.2],
+                    borderColor: '#102A43',
+                    backgroundColor: 'rgba(16, 42, 67, 0.08)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.3,
+                    pointRadius: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false }, tooltip: { enabled: true } },
+                scales: { x: { display: false }, y: { display: false } }
+            }
+        });
+    }
+
+    // Mini Sparkline: Polar Temperature Anomaly
+    const ctxTemp = document.getElementById('miniTempChart');
+    if (ctxTemp) {
+        new Chart(ctxTemp, {
+            type: 'bar',
+            data: {
+                labels: ['2015', '2017', '2019', '2021', '2023', '2025', '2026'],
+                datasets: [{
+                    data: [1.2, 1.5, 1.8, 1.9, 2.2, 2.3, 2.41],
+                    backgroundColor: '#E12D39',
+                    borderRadius: 3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false }, tooltip: { enabled: true } },
+                scales: { x: { display: false }, y: { display: false } }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

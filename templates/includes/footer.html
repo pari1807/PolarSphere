@@ -1,0 +1,80 @@
+<footer class="footer-polarsphere">
+    <div class="container">
+        <div class="row g-4 mb-4">
+            <!-- Brand Column -->
+            <div class="col-lg-4 col-md-6">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B9E6F2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="2" y1="12" x2="22" y2="12"></line>
+                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                    </svg>
+                    <span class="text-white fw-bold fs-5">POLAR<span class="text-info">SPHERE</span></span>
+                </div>
+                <p class="text-white-50 small mb-4">
+                    Integrated Polar Science Outreach, Knowledge Repository and Media Dissemination Portal. Bridging the gap between peer-reviewed arctic/antarctic research, observational telemetry, and the global public.
+                </p>
+                <div class="small text-white-50">
+                    <p class="mb-1"><i class="bi bi-database me-2 text-info"></i>Telemetry: NASA EarthData, NSIDC, NOAA Climate</p>
+                    <p class="mb-0"><i class="bi bi-shield-check me-2 text-info"></i>Verified Open Access Scientific Standards</p>
+                </div>
+            </div>
+
+            <!-- Quick Links -->
+            <div class="col-lg-2 col-md-6 col-6">
+                <h6>Knowledge Hub</h6>
+                <ul class="list-unstyled d-flex flex-column gap-2 small">
+                    <li><a href="{% url 'research_hub' %}">Research Library</a></li>
+                    <li><a href="{% url 'climate_dashboard' %}">Sea Ice Analytics</a></li>
+                    <li><a href="{% url 'observatory_map' %}">Global Polar Map</a></li>
+                    <li><a href="{% url 'learning_hub' %}">Educational Topics</a></li>
+                    <li><a href="{% url 'explore' %}">Global Index</a></li>
+                </ul>
+            </div>
+
+            <!-- Community & Media -->
+            <div class="col-lg-2 col-md-6 col-6">
+                <h6>Outreach</h6>
+                <ul class="list-unstyled d-flex flex-column gap-2 small">
+                    <li><a href="{% url 'events_list' %}">Scientific Webinars</a></li>
+                    <li><a href="{% url 'community_hub' %}">Ask a Scientist</a></li>
+                    <li><a href="{% url 'media_center' %}">Photo & Video Gallery</a></li>
+                    <li><a href="{% url 'media_center' %}#stories">Expedition Dispatches</a></li>
+                    <li><a href="{% url 'about' %}">About PolarSphere</a></li>
+                </ul>
+            </div>
+
+            <!-- Newsletter Subscription -->
+            <div class="col-lg-4 col-md-6">
+                <h6>Scientific Intelligence Dispatch</h6>
+                <p class="text-white-50 small mb-3">
+                    Receive bi-weekly research briefings, satellite ice coverage summaries, and upcoming symposium invitations directly in your inbox.
+                </p>
+                <form id="newsletterForm" class="mb-2">
+                    <div class="input-group">
+                        <input type="email" class="form-control form-control-sm" placeholder="Enter academic or personal email" aria-label="Email address" required>
+                        <button class="btn btn-sm btn-polar-primary" type="submit">Subscribe</button>
+                    </div>
+                    <div id="newsletterFeedback"></div>
+                </form>
+                <p class="text-white-50 text-xs mt-2" style="font-size: 0.75rem;">
+                    We uphold strict research privacy standards. No tracking cookies or commercial distribution.
+                </p>
+            </div>
+        </div>
+
+        <hr class="border-secondary opacity-25">
+
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center small text-white-50 pt-2">
+            <div>
+                © 2026 PolarSphere Platform. All rights reserved. Designed for international scientific outreach.
+            </div>
+            <div class="d-flex gap-3 mt-2 mt-md-0">
+                <a href="{% url 'about' %}">About</a>
+                <a href="#">Privacy Policy</a>
+                <a href="#">Terms of Access</a>
+                <a href="#">API Documentation</a>
+            </div>
+        </div>
+    </div>
+</footer>

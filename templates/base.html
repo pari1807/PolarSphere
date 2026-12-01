@@ -1,0 +1,75 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}PolarSphere — Integrated Polar Science Portal{% endblock %}</title>
+    
+    <!-- Meta tags for scientific outreach -->
+    <meta name="description" content="{% block meta_description %}Integrated Polar Science Outreach, Knowledge Repository, and Real-Time Climate Intelligence Portal.{% endblock %}">
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    
+    <!-- Leaflet CSS for Map Views -->
+    {% block extra_css_vendor %}{% endblock %}
+    
+    <!-- PolarSphere Design Tokens & Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+    <link rel="stylesheet" href="{% static 'css/polarsphere.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Top System Notice / Operational Status Banner -->
+    <aside class="py-1 px-3 bg-dark text-white border-bottom border-secondary small d-flex justify-content-between align-items-center" aria-label="Operational Status">
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle px-2 py-1">● Live Telemetry</span>
+            <span class="text-white-50 d-none d-md-inline">Global Polar Climate Monitoring Stream: NASA EarthData · NSIDC · NOAA</span>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <a href="{% url 'explore' %}" class="text-white-50 text-decoration-none hover-white"><i class="bi bi-search me-1"></i>Search Repository</a>
+            <span class="text-white-50">|</span>
+            <span class="text-white-50"><i class="bi bi-clock me-1"></i>UTC 2026</span>
+        </div>
+    </aside>
+
+    <!-- Navigation Header -->
+    <header>
+        {% include 'includes/navbar.html' %}
+    </header>
+
+    <!-- Main Content Area -->
+    <main id="main-content">
+        {% if messages %}
+            <div class="container my-3">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show border-0 shadow-sm" role="alert">
+                        <i class="bi bi-info-circle me-2"></i>{{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    {% include 'includes/footer.html' %}
+
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    
+    <!-- Chart.js Vendor Script (loaded globally for widgets & dashboards) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+    {% block extra_js_vendor %}{% endblock %}
+
+    <!-- Core PolarSphere Scripts -->
+    <script src="{% static 'js/polarsphere.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

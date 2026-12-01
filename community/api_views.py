@@ -1,0 +1,116 @@
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.response import Response
+from rest_framework import status as drf_status
+from django.db.models import F
+from .models import Thread, Comment, Question, Poll, Choice, Vote
+from .serializers import (
+    ThreadListSerializer, ThreadDetailSerializer,
+    QuestionSerializer, PollSerializer,
+)
+
+
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def api_threads(request):
+    threads = Thread.objects.select_related('author').all()
+    category = request.GET.get('category')
+    if category:
+        threads = threads.filter(category=category)
+    return Response(ThreadListSerializer(threads, many=True).data)
+
+
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def api_thread_detail(request, thread_id):
+    try:
+        thread = Thread.objects.select_related('author').get(pk=thread_id)
+    except Thread.DoesNotExist:
+        return Response({'error': 'Thread not found.'}, status=404)
+    return Response(ThreadDetailSerializer(thread).data)
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def api_create_thread(request):
+    data = request.data.copy()
+    data['author'] = request.user.id
+    serializer = ThreadListSerializer(data=data)
+    serializer.is_valid(raise_exception=True)
+    serializer.save(author=request.user)
+    return Response(serializer.data, status=drf_status.HTTP_201_CREATED)
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def api_create_comment(request, thread_id):
+    try:
+        thread = Thread.objects.get(pk=thread_id)
+    except Thread.DoesNotExist:
+        return Response({'error': 'Thread not found.'}, status=404)
+
+    if thread.is_locked:
+        return Response({'error': 'Thread is locked.'}, status=403)
+
+    content = request.data.get('content', '')
+    parent_id = request.data.get('parent')
+
+    comment = Comment.objects.create(
+        thread=thread, author=request.user,
+        content=content, parent_id=parent_id,
+    )
+    return Response({
+        'id': comment.id, 'content': comment.content,
+        'author_name': request.user.username,
+        'created_at': comment.created_at,
+    }, status=drf_status.HTTP_201_CREATED)
+
+
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def api_questions(request):
+    questions = Question.objects.filter(is_approved=True).select_related('user', 'answered_by')
+    return Response(QuestionSerializer(questions, many=True).data)
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def api_ask_question(request):
+    question_text = request.data.get('question_text', '')
+    topic = request.data.get('topic', 'Polar Dynamics')
+    q = Question.objects.create(user=request.user, question_text=question_text, topic=topic)
+    return Response({
+        'id': q.id,
+        'message': 'Question submitted for review.',
+    }, status=drf_status.HTTP_201_CREATED)
+
+
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def api_polls(request):
+    polls = Poll.objects.filter(is_active=True).prefetch_related('choices')
+    return Response(PollSerializer(polls, many=True, context={'request': request}).data)
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def api_vote_poll(request, poll_id):
+    try:
+        poll = Poll.objects.get(pk=poll_id, is_active=True)
+    except Poll.DoesNotExist:
+        return Response({'error': 'Poll not found.'}, status=404)
+
+    if Vote.objects.filter(user=request.user, poll=poll).exists():
+        return Response({'error': 'Already voted.'}, status=400)
+
+    choice_id = request.data.get('choice_id')
+    try:
+        choice = Choice.objects.get(pk=choice_id, poll=poll)
+    except Choice.DoesNotExist:
+        return Response({'error': 'Invalid choice.'}, status=400)
+
+    Vote.objects.create(user=request.user, poll=poll, choice=choice)
+    Choice.objects.filter(pk=choice_id).update(votes_count=F('votes_count') + 1)
+
+    poll.refresh_from_db()
+    return Response(PollSerializer(poll, context={'request': request}).data)

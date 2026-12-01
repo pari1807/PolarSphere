@@ -1,0 +1,317 @@
+/* ==========================================================================
+   PolarSphere Core Stylesheet (Scientific / Editorial UX)
+   Adheres to UI/UX Pro Max, Unslop & Design System guidelines.
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url('./tokens.css');
+
+/* Global Reset & Base */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+/* Typography Hierarchy */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  color: var(--color-primary);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.font-mono-numbers {
+  font-family: var(--font-mono);
+  font-feature-settings: 'tnum';
+}
+
+/* Navbar */
+.navbar-polarsphere {
+  background-color: var(--color-primary);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 0.75rem 0;
+  transition: all var(--transition-base);
+  z-index: 1030;
+}
+
+.navbar-polarsphere .navbar-brand {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.25rem;
+  letter-spacing: -0.01em;
+  color: #FFFFFF !important;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.navbar-polarsphere .navbar-brand span.brand-accent {
+  color: var(--color-accent);
+}
+
+.navbar-polarsphere .nav-link {
+  color: #BCCCDC;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  padding: 0.5rem 0.85rem !important;
+  border-radius: var(--radius-sm);
+  transition: color var(--transition-fast), background var(--transition-fast);
+}
+
+.navbar-polarsphere .nav-link:hover,
+.navbar-polarsphere .nav-link.active {
+  color: #FFFFFF !important;
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+/* Polar Latitude Line Motif (Signature Detail) */
+.polar-divider {
+  border: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, var(--color-border) 20%, var(--color-border) 80%, transparent 100%);
+  margin: var(--space-2xl) 0;
+}
+
+/* Buttons */
+.btn-polar-primary {
+  background-color: var(--color-secondary);
+  color: #FFFFFF;
+  border: 1px solid var(--color-secondary);
+  font-weight: 500;
+  padding: 0.625rem 1.25rem;
+  border-radius: var(--radius-md);
+  transition: all var(--transition-base);
+}
+
+.btn-polar-primary:hover {
+  background-color: var(--teal-700);
+  border-color: var(--teal-700);
+  color: #FFFFFF;
+  transform: translateY(-1px);
+}
+
+.btn-polar-outline {
+  background-color: transparent;
+  color: var(--color-secondary);
+  border: 1.5px solid var(--color-secondary);
+  font-weight: 500;
+  padding: 0.5625rem 1.25rem;
+  border-radius: var(--radius-md);
+  transition: all var(--transition-base);
+}
+
+.btn-polar-outline:hover {
+  background-color: rgba(22, 140, 145, 0.08);
+  color: var(--teal-700);
+}
+
+.btn-polar-ghost {
+  background: transparent;
+  color: var(--color-foreground);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 0.5rem 1rem;
+  transition: all var(--transition-fast);
+}
+
+.btn-polar-ghost:hover {
+  background-color: var(--color-muted);
+  border-color: var(--neutral-300);
+}
+
+/* Scientific Cards */
+.polar-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-base), box-shadow var(--transition-base), border-color var(--transition-base);
+}
+
+.polar-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--neutral-300);
+}
+
+.polar-card-featured {
+  border-left: 3px solid var(--color-secondary);
+}
+
+/* Tags & Badges */
+.polar-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-radius: var(--radius-sm);
+  background: var(--teal-50);
+  color: var(--color-secondary);
+  border: 1px solid rgba(22, 140, 145, 0.2);
+}
+
+.polar-badge-navy {
+  background: var(--navy-50);
+  color: var(--color-primary);
+  border-color: var(--navy-100);
+}
+
+.polar-badge-warning {
+  background: #FFFBEA;
+  color: #B7791F;
+  border-color: #FEEBC8;
+}
+
+/* Stat Counter Card */
+.stat-box {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  text-align: left;
+}
+
+.stat-box .stat-number {
+  font-family: var(--font-mono);
+  font-size: 2.25rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  line-height: 1;
+  margin-bottom: 0.5rem;
+  font-feature-settings: 'tnum';
+}
+
+.stat-box .stat-label {
+  font-size: 0.875rem;
+  color: var(--color-muted-foreground);
+  font-weight: 500;
+}
+
+/* Trust Attribution Label */
+.trust-attribution {
+  font-size: 0.75rem;
+  color: var(--color-muted-foreground);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--neutral-100);
+}
+
+/* Hero Section */
+.hero-scientific {
+  background: linear-gradient(180deg, #102A43 0%, #1A3A56 60%, #243B53 100%);
+  color: #FFFFFF;
+  padding: 5rem 0 4rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-scientific::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background-image: radial-gradient(rgba(185, 230, 242, 0.08) 1px, transparent 1px);
+  background-size: 28px 28px;
+  pointer-events: none;
+}
+
+.hero-scientific h1 {
+  color: #FFFFFF;
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1.15;
+  margin-bottom: 1.25rem;
+}
+
+.hero-scientific p.lead-text {
+  color: #BCCCDC;
+  font-size: 1.15rem;
+  max-width: 680px;
+  margin-bottom: 2rem;
+}
+
+/* Audience "Start Here" Cards */
+.start-here-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  color: #FFFFFF;
+  text-decoration: none;
+  display: block;
+  transition: all var(--transition-base);
+}
+
+.start-here-card:hover {
+  background: rgba(255, 255, 255, 0.12);
+  transform: translateY(-2px);
+  color: #FFFFFF;
+  border-color: var(--color-accent);
+}
+
+/* Footer */
+.footer-polarsphere {
+  background-color: var(--navy-900);
+  color: var(--navy-200);
+  padding: 4rem 0 2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  margin-top: auto;
+}
+
+.footer-polarsphere h6 {
+  color: #FFFFFF;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 1.25rem;
+}
+
+.footer-polarsphere a {
+  color: var(--navy-200);
+  text-decoration: none;
+  font-size: 0.875rem;
+  transition: color var(--transition-fast);
+}
+
+.footer-polarsphere a:hover {
+  color: var(--color-accent);
+}
+
+/* Focus styles for keyboard accessibility */
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

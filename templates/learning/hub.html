@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}Educational Knowledge Hub — PolarSphere{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <span class="polar-badge mb-1">Public & Curricular Education</span>
+            <h1 class="h3 fw-bold mb-1">Polar Science Learning Hub</h1>
+            <p class="text-muted small mb-0">Structured interactive lessons, quizzes, and downloadable resources for educators and students.</p>
+        </div>
+    </div>
+
+    <!-- Topics Grid -->
+    <div class="row g-4 mb-5">
+        {% for topic in topics %}
+            <div class="col-lg-4 col-md-6">
+                <div class="polar-card h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <span class="badge bg-info-subtle text-info-emphasis small mb-2">{{ topic.get_level_display }}</span>
+                        <h2 class="h5 fw-bold mb-2">
+                            <a href="{% url 'topic_detail' topic.id %}" class="text-dark text-decoration-none">{{ topic.title }}</a>
+                        </h2>
+                        <p class="small text-muted mb-3"><i class="bi bi-clock me-1"></i>~{{ topic.estimated_read_time_min }} min read</p>
+                        <p class="small text-secondary mb-3">{{ topic.overview }}</p>
+                    </div>
+                    <a href="{% url 'topic_detail' topic.id %}" class="btn btn-sm btn-polar-primary w-100">
+                        Start Topic & Take Quiz →
+                    </a>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12 text-muted small">Educational modules are being prepared.</div>
+        {% endfor %}
+    </div>
+
+    <!-- Downloadable Curricula Section -->
+    <div id="resources" class="polar-card p-4">
+        <h2 class="h5 fw-bold mb-2">Educator Resources & Presentation Slides</h2>
+        <p class="text-muted small mb-3">Download royalty-free teaching kits, infographics, and lecture slides verified by our educational working group.</p>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="p-3 border rounded bg-light">
+                    <strong class="d-block text-dark small mb-1"><i class="bi bi-file-earmark-slides text-info me-1"></i>Introduction to Cryosphere Dynamics</strong>
+                    <p class="text-muted text-xs mb-2" style="font-size: 0.75rem;">18-Slide Lecture Deck · High School / Undergraduate</p>
+                    <a href="#" class="btn btn-sm btn-outline-secondary w-100">Download Deck (PPTX)</a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3 border rounded bg-light">
+                    <strong class="d-block text-dark small mb-1"><i class="bi bi-file-earmark-pdf text-danger me-1"></i>Antarctic Food Web Infographic</strong>
+                    <p class="text-muted text-xs mb-2" style="font-size: 0.75rem;">High-Res Vector Classroom Poster (A2 / Printable)</p>
+                    <a href="#" class="btn btn-sm btn-outline-secondary w-100">Download Poster (PDF)</a>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3 border rounded bg-light">
+                    <strong class="d-block text-dark small mb-1"><i class="bi bi-table text-success me-1"></i>Sea Ice Telemetry Student Worksheet</strong>
+                    <p class="text-muted text-xs mb-2" style="font-size: 0.75rem;">Guided Data Analysis Exercise with NSIDC Excerpts</p>
+                    <a href="#" class="btn btn-sm btn-outline-secondary w-100">Download Worksheet (PDF)</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

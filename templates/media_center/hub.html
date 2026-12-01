@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}Media Center — PolarSphere{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <span class="polar-badge mb-1">Visual Dispatches</span>
+            <h1 class="h3 fw-bold mb-1">Polar Science Media Center</h1>
+            <p class="text-muted small mb-0">High-resolution scientific photography, field documentaries, and multi-day expedition chronicles.</p>
+        </div>
+    </div>
+
+    <!-- Expedition Stories Section -->
+    <div id="stories" class="mb-5">
+        <h2 class="h5 fw-bold mb-3 pb-2 border-bottom">Expedition Field Chronicles</h2>
+        <div class="row g-4">
+            {% for story in stories %}
+                <div class="col-lg-4 col-md-6">
+                    <div class="polar-card h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <span class="badge bg-secondary-subtle text-secondary small mb-2">{{ story.expedition_name }}</span>
+                            <h3 class="h6 fw-bold mb-2">
+                                <a href="{% url 'story_detail' story.id %}" class="text-dark text-decoration-none">{{ story.title }}</a>
+                            </h3>
+                            <p class="small text-muted mb-2">By {{ story.author }} ({{ story.author_role }})</p>
+                            <p class="small text-secondary mb-3">{{ story.lead_paragraph }}</p>
+                        </div>
+                        <a href="{% url 'story_detail' story.id %}" class="btn btn-sm btn-polar-outline w-100">Read Dispatch & Timeline</a>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12 text-muted small">No stories published yet.</div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Photo Gallery Grid -->
+    <div>
+        <h2 class="h5 fw-bold mb-3 pb-2 border-bottom">Scientific Photo Archive</h2>
+        <div class="row g-3">
+            {% for photo in photos %}
+                <div class="col-md-3 col-6">
+                    <div class="card p-2 border border-light-subtle h-100">
+                        <div class="bg-light d-flex align-items-center justify-content-center text-muted" style="height: 160px; border-radius: 6px;">
+                            <i class="bi bi-image fs-1"></i>
+                        </div>
+                        <div class="mt-2">
+                            <strong class="d-block small text-dark">{{ photo.title }}</strong>
+                            <span class="text-muted text-xs" style="font-size: 0.75rem;">{{ photo.get_category_display }}</span>
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12 text-muted small">Photos are being curated into the media gallery.</div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

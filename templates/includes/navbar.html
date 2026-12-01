@@ -1,0 +1,82 @@
+<nav class="navbar navbar-expand-lg navbar-dark navbar-polarsphere sticky-top" aria-label="Main Navigation">
+    <div class="container">
+        <!-- Brand Logo -->
+        <a class="navbar-brand" href="{% url 'landing' %}">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-info">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+            </svg>
+            <span>POLAR<span class="brand-accent">SPHERE</span></span>
+        </a>
+
+        <!-- Mobile Menu Toggle -->
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#polarNavbar" aria-controls="polarNavbar" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- Navbar Links -->
+        <div class="collapse navbar-collapse" id="polarNavbar">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0 ps-lg-3">
+                <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'landing' %}active{% endif %}" href="{% url 'landing' %}">Home</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if 'research' in request.path %}active{% endif %}" href="{% url 'research_hub' %}">Research Hub</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if 'climate' in request.path %}active{% endif %}" href="{% url 'climate_dashboard' %}">Climate Intelligence</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if 'observatory' in request.path %}active{% endif %}" href="{% url 'observatory_map' %}">Polar Observatory</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if 'events' in request.path %}active{% endif %}" href="{% url 'events_list' %}">Events</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if 'community' in request.path %}active{% endif %}" href="{% url 'community_hub' %}">Community</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if 'media-center' in request.path %}active{% endif %}" href="{% url 'media_center' %}">Media Center</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if 'learning' in request.path %}active{% endif %}" href="{% url 'learning_hub' %}">Learning</a>
+                </li>
+            </ul>
+
+            <!-- Auth Controls -->
+            <div class="d-flex align-items-center gap-2">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'user_dashboard' %}" class="btn btn-sm btn-polar-primary d-flex align-items-center gap-1">
+                        <i class="bi bi-grid-fill"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <div class="dropdown">
+                        <button class="btn btn-sm btn-outline-light dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-person-circle me-1"></i>{{ user.username }}
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                            <li><h6 class="dropdown-header text-uppercase small">{{ user.get_role_display }}</h6></li>
+                            <li><a class="dropdown-item" href="{% url 'profile' %}"><i class="bi bi-person me-2"></i>Profile & Interests</a></li>
+                            <li><a class="dropdown-item" href="{% url 'user_dashboard' %}"><i class="bi bi-bookmark-check me-2"></i>My Saved Research</a></li>
+                            {% if user.is_staff %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="/admin/" target="_blank"><i class="bi bi-shield-lock me-2"></i>Staff Portal</a></li>
+                            {% endif %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form action="{% url 'logout' %}" method="post" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Sign Out</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-sm btn-link text-white text-decoration-none">Sign In</a>
+                    <a href="{% url 'register' %}" class="btn btn-sm btn-polar-primary">Create Account</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</nav>

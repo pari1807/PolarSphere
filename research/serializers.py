@@ -1,0 +1,45 @@
+from rest_framework import serializers
+from .models import Category, Paper, Bookmark
+
+
+class CategorySerializer(serializers.ModelSerializer):
+    papers_count = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Category
+        fields = ['id', 'name', 'slug', 'description', 'icon_name', 'papers_count']
+
+    def get_papers_count(self, obj):
+        return obj.papers.count()
+
+
+class PaperListSerializer(serializers.ModelSerializer):
+    category_name = serializers.CharField(source='category.name', read_only=True)
+    category_slug = serializers.CharField(source='category.slug', read_only=True)
+    keywords_list = serializers.SerializerMethodField()
+    is_bookmarked = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Paper
+        fields = [
+            'id', 'title', 'slug', 'category_name', 'category_slug',
+            'authors', 'institution', 'year', 'plain_summary',
+            'reading_level', 'keywords_list', 'is_featured',
+            'download_count', 'is_bookmarked',
+        ]
+
+    def get_keywords_list(self, obj):
+        return obj.get_keywords_list()
+
+    def get_is_bookmarked(self, obj):
+        request = self.context.get('request')
+        if request and request.user.is_authenticated:
+            return Bookmark.objects.filter(user=request.user, paper=obj).exists()
+        return False
+
+
+class PaperDetailSerializer(PaperListSerializer):
+    class Meta(PaperListSerializer.Meta):
+        fields = PaperListSerializer.Meta.fields + [
+            'abstract', 'doi', 'citation_text', 'created_at',
+        ]

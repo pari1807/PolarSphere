@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block title %}About PolarSphere — Mission & Vision{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <span class="polar-badge mb-2">Institutional Mission</span>
+            <h1 class="h2 fw-bold mb-3">About the PolarSphere Platform</h1>
+            
+            <p class="lead text-secondary mb-4">
+                PolarSphere was established as an integrated scientific outreach portal, digital knowledge repository, and media dissemination network for the international polar research community.
+            </p>
+
+            <div class="polar-card p-4 mb-4">
+                <h2 class="h5 fw-bold mb-2">The Scientific Challenge</h2>
+                <p class="text-muted small leading-relaxed mb-0">
+                    High-latitude cryospheric research has historically been fragmented across disparate academic databases, national governmental repositories, satellite ground stations, and isolated expedition field logs. This fragmentation limits public understanding and slows cross-disciplinary collaboration among early-career scientists and policy analysts.
+                </p>
+            </div>
+
+            <div class="polar-card p-4 mb-4">
+                <h2 class="h5 fw-bold mb-2">Our Core Principles</h2>
+                <ul class="list-unstyled d-flex flex-column gap-2 small text-muted mb-0">
+                    <li><strong class="text-dark">Open Access Standards:</strong> All curated summaries and public observational telemetry adhere to open scientific sharing protocols.</li>
+                    <li><strong class="text-dark">Direct Observational Integrity:</strong> Satellite telemetry data and ground meteorological records are attributed directly to verified sources (NASA, NSIDC, NOAA, Copernicus).</li>
+                    <li><strong class="text-dark">Public & Academic Accessibility:</strong> Complex academic publications are augmented with clear, jargon-free abstracts to facilitate comprehension for students and policymakers.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

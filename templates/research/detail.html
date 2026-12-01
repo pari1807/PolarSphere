@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ paper.title }} — PolarSphere Repository{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="small mb-3">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="{% url 'landing' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'research_hub' %}">Research Library</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ paper.category.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <!-- Main Content (Paper Details) -->
+        <div class="col-lg-8">
+            <div class="polar-card p-4 mb-4">
+                <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+                    <span class="polar-badge polar-badge-navy">{{ paper.category.name }}</span>
+                    <span class="badge bg-light text-muted border font-mono-numbers">{{ paper.year }}</span>
+                    <span class="badge bg-secondary-subtle text-secondary">{{ paper.get_reading_level_display }}</span>
+                    {% if paper.doi %}
+                        <span class="badge bg-light text-muted border font-mono-numbers">DOI: {{ paper.doi }}</span>
+                    {% endif %}
+                </div>
+
+                <h1 class="h3 fw-bold mb-3">{{ paper.title }}</h1>
+                <p class="text-muted small mb-4">
+                    <strong>Authors:</strong> {{ paper.authors }} {% if paper.institution %}· <em>{{ paper.institution }}</em>{% endif %}
+                </p>
+
+                <!-- Tabs Navigation -->
+                <ul class="nav nav-tabs mb-4" id="paperTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview" type="button" role="tab">Plain Summary</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="abstract-tab" data-bs-toggle="tab" data-bs-target="#abstract" type="button" role="tab">Scientific Abstract</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="citation-tab" data-bs-toggle="tab" data-bs-target="#citation" type="button" role="tab">Citation & Meta</button>
+                    </li>
+                </ul>
+
+                <!-- Tabs Content -->
+                <div class="tab-content" id="paperTabsContent">
+                    <div class="tab-pane fade show active" id="overview" role="tabpanel">
+                        <h6 class="fw-bold text-primary mb-2">Plain-Language Summary</h6>
+                        <p class="text-secondary leading-relaxed">
+                            {{ paper.plain_summary }}
+                        </p>
+                    </div>
+                    <div class="tab-pane fade" id="abstract" role="tabpanel">
+                        <h6 class="fw-bold text-primary mb-2">Peer-Reviewed Abstract</h6>
+                        <p class="text-secondary leading-relaxed font-monospace small">
+                            {{ paper.abstract }}
+                        </p>
+                    </div>
+                    <div class="tab-pane fade" id="citation" role="tabpanel">
+                        <h6 class="fw-bold text-primary mb-2">Academic Citation</h6>
+                        <div class="p-3 bg-light rounded border mb-3 small font-mono-numbers" id="citationText">
+                            {{ paper.citation_text|default:paper.authors }} ({{ paper.year }}). "{{ paper.title }}". <em>PolarSphere Scientific Repository</em>. {% if paper.doi %}https://doi.org/{{ paper.doi }}{% endif %}
+                        </div>
+                        <button class="btn btn-sm btn-polar-primary btn-copy-citation" data-citation-target="citationText">
+                            <i class="bi bi-clipboard me-1"></i>Copy Standard Citation
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-top d-flex flex-wrap gap-2">
+                    <strong class="small text-muted me-2 align-self-center">Keywords:</strong>
+                    {% for kw in paper.get_keywords_list %}
+                        <span class="badge bg-light text-secondary border">{{ kw }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Sidebar -->
+        <div class="col-lg-4">
+            <div class="polar-card p-3 mb-4">
+                <h6 class="fw-bold mb-3 text-uppercase small text-muted">Access Options</h6>
+                <div class="d-grid gap-2 mb-3">
+                    <a href="{% url 'download_paper_pdf' paper.id %}" class="btn btn-polar-primary d-flex align-items-center justify-content-center gap-2">
+                        <i class="bi bi-file-earmark-pdf"></i> Download Research Paper
+                    </a>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'toggle_bookmark' paper.id %}" class="btn {% if is_bookmarked %}btn-success{% else %}btn-polar-outline{% endif %} d-flex align-items-center justify-content-center gap-2">
+                            <i class="bi bi-bookmark{% if is_bookmarked %}-fill{% endif %}"></i>
+                            {% if is_bookmarked %}Saved in Dashboard{% else %}Bookmark to Dashboard{% endif %}
+                        </a>
+                    {% else %}
+                        <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-polar-outline d-flex align-items-center justify-content-center gap-2">
+                            <i class="bi bi-bookmark"></i> Sign in to Bookmark
+                        </a>
+                    {% endif %}
+                </div>
+                <div class="trust-attribution">
+                    <span><i class="bi bi-download text-info"></i> {{ paper.download_count }} Total Downloads Recorded</span>
+                </div>
+            </div>
+
+            <!-- Related Research -->
+            {% if related_papers %}
+                <div class="polar-card p-3">
+                    <h6 class="fw-bold mb-3 text-uppercase small text-muted">Related Category Research</h6>
+                    <div class="d-flex flex-column gap-3">
+                        {% for rel in related_papers %}
+                            <div class="border-bottom pb-2">
+                                <a href="{% url 'paper_detail' rel.id %}" class="text-dark fw-semibold small text-decoration-none d-block mb-1">
+                                    {{ rel.title|truncatewords:10 }}
+                                </a>
+                                <span class="text-muted text-xs font-mono-numbers" style="font-size: 0.75rem;">{{ rel.year }} · {{ rel.authors|truncatewords:3 }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

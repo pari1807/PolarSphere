@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}Research Hub — PolarSphere Knowledge Repository{% endblock %}
+
+{% block content %}
+<section class="py-4 border-bottom bg-white">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <span class="polar-badge mb-1">Global Repository</span>
+                <h1 class="h3 fw-bold mb-1">Polar Science Research Library</h1>
+                <p class="text-muted small mb-0">Curated peer-reviewed publications, observational datasets, and climate impact assessments.</p>
+            </div>
+            <div>
+                <span class="badge bg-light text-dark border px-3 py-2 font-mono-numbers">
+                    <i class="bi bi-file-earmark-check text-info me-1"></i>{{ total_count }} Indexed Publications
+                </span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container py-4">
+    <div class="row g-4">
+        <!-- Sidebar Filter -->
+        <div class="col-lg-3">
+            <div class="polar-card p-3">
+                <h6 class="fw-bold mb-3 text-uppercase small text-muted">Filter Knowledge Base</h6>
+                <form method="get" action="{% url 'research_hub' %}">
+                    <!-- Keyword Search -->
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Keywords / Author</label>
+                        <input type="text" name="q" value="{{ query }}" class="form-control form-control-sm" placeholder="e.g. Glacial melting, Thwaites">
+                    </div>
+
+                    <!-- Category Filter -->
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Domain Category</label>
+                        <select name="category" class="form-select form-select-sm">
+                            <option value="">All Categories</option>
+                            {% for cat in categories %}
+                                <option value="{{ cat.slug }}" {% if selected_category == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Reading Level -->
+                    <div class="mb-4">
+                        <label class="form-label small fw-semibold">Target Reading Level</label>
+                        <select name="level" class="form-select form-select-sm">
+                            <option value="">All Levels</option>
+                            <option value="beginner" {% if selected_level == 'beginner' %}selected{% endif %}>Introductory / General</option>
+                            <option value="intermediate" {% if selected_level == 'intermediate' %}selected{% endif %}>Undergraduate / Intermediate</option>
+                            <option value="expert" {% if selected_level == 'expert' %}selected{% endif %}>Peer-Reviewed Academic</option>
+                        </select>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-sm btn-polar-primary">Apply Filters</button>
+                        {% if query or selected_category or selected_level %}
+                            <a href="{% url 'research_hub' %}" class="btn btn-sm btn-link text-muted text-decoration-none text-center">Reset Filters</a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Papers Grid -->
+        <div class="col-lg-9">
+            <div class="row g-3">
+                {% for paper in page_obj %}
+                    <div class="col-md-6 col-12">
+                        <div class="polar-card h-100 d-flex flex-column justify-content-between">
+                            <div>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="polar-badge polar-badge-navy">{{ paper.category.name }}</span>
+                                    <span class="badge bg-light text-muted border font-mono-numbers">{{ paper.year }}</span>
+                                </div>
+                                <h3 class="h6 fw-bold mb-2">
+                                    <a href="{% url 'paper_detail' paper.id %}" class="text-dark text-decoration-none hover-primary">{{ paper.title }}</a>
+                                </h3>
+                                <p class="small text-muted mb-2"><i class="bi bi-people me-1"></i>{{ paper.authors }}</p>
+                                <p class="small text-secondary mb-3">
+                                    {{ paper.plain_summary|truncatewords:24 }}
+                                </p>
+                            </div>
+                            <div class="pt-2 border-top border-light-subtle d-flex justify-content-between align-items-center">
+                                <span class="badge bg-light text-secondary border" style="font-size: 0.7rem;">{{ paper.get_reading_level_display }}</span>
+                                <a href="{% url 'paper_detail' paper.id %}" class="small text-info fw-semibold text-decoration-none">
+                                    View Summary & Citation →
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="col-12 py-5 text-center">
+                        <div class="display-6 text-muted mb-3"><i class="bi bi-journal-x"></i></div>
+                        <h4 class="h5 fw-bold">No research papers found</h4>
+                        <p class="text-muted small">Try refining your keyword query or clearing active category filters.</p>
+                        <a href="{% url 'research_hub' %}" class="btn btn-sm btn-polar-outline">Clear All Filters</a>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+            {% if page_obj.has_other_pages %}
+                <nav class="mt-4" aria-label="Page navigation">
+                    <ul class="pagination pagination-sm justify-content-center">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}">Previous</a></li>
+                        {% endif %}
+                        <li class="page-item active"><span class="page-link">{{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+                        {% if page_obj.has_next %}
+                            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}">Next</a></li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

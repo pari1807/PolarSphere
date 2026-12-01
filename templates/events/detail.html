@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ event.title }} — PolarSphere Events{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb" class="small mb-3">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="{% url 'landing' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'events_list' %}">Events</a></li>
+            <li class="breadcrumb-item active">{{ event.title|truncatewords:6 }}</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="polar-card p-4">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <span class="polar-badge polar-badge-warning">{{ event.get_event_type_display }}</span>
+                    <span class="badge bg-dark font-mono-numbers">{{ event.start_time|date:"F d, Y · H:i" }} UTC</span>
+                </div>
+
+                <h1 class="h3 fw-bold mb-3">{{ event.title }}</h1>
+                <p class="text-muted small mb-4">
+                    <strong>Presented by:</strong> {{ event.speaker_name }} — {{ event.speaker_title }}
+                </p>
+
+                <h6 class="fw-bold text-primary mb-2">Session Overview</h6>
+                <p class="text-secondary leading-relaxed mb-4">
+                    {{ event.description }}
+                </p>
+
+                {% if event.agenda %}
+                    <h6 class="fw-bold text-primary mb-2">Session Agenda & Topics</h6>
+                    <div class="p-3 bg-light rounded border mb-4 small">
+                        {{ event.agenda|linebreaks }}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="polar-card p-4 mb-4">
+                <h6 class="fw-bold mb-3 text-uppercase small text-muted">Attendance Details</h6>
+                <div class="mb-3 small">
+                    <div class="mb-2"><strong>Venue:</strong> {{ event.venue }}</div>
+                    <div class="mb-2 font-mono-numbers"><strong>Start:</strong> {{ event.start_time|date:"Y-m-d H:i" }} UTC</div>
+                    <div class="mb-2 font-mono-numbers"><strong>End:</strong> {{ event.end_time|date:"Y-m-d H:i" }} UTC</div>
+                    <div><strong>Access:</strong> Open Global Scientific Public</div>
+                </div>
+
+                <div class="d-grid gap-2">
+                    {% if user.is_authenticated %}
+                        {% if is_registered %}
+                            <button class="btn btn-success d-flex align-items-center justify-content-center gap-2" disabled>
+                                <i class="bi bi-check2-circle"></i> Registered
+                            </button>
+                        {% else %}
+                            <a href="{% url 'register_event' event.id %}" class="btn btn-polar-primary">
+                                Register for Free
+                            </a>
+                        {% endif %}
+                    {% else %}
+                        <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-polar-primary">
+                            Sign in to Register
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

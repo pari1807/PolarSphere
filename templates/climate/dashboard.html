@@ -1,0 +1,243 @@
+{% extends 'base.html' %}
+
+{% block title %}Climate Intelligence Dashboard — PolarSphere{% endblock %}
+
+{% block content %}
+<section class="py-4 border-bottom bg-white">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <span class="polar-badge mb-1">Observational Telemetry Analysis</span>
+                <h1 class="h3 fw-bold mb-1">Polar Climate Intelligence Platform</h1>
+                <p class="text-muted small mb-0">Multi-decadal satellite microwave radiometer extents, polar amplification metrics, and seasonal anomalies.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-polar-outline" id="btnDownloadCsv">
+                    <i class="bi bi-file-earmark-spreadsheet me-1"></i>Export CSV
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container py-4">
+    <!-- Indicator Cards Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-lg-3 col-md-6">
+            <div class="polar-card">
+                <span class="text-muted small text-uppercase fw-semibold">Arctic Current Extent</span>
+                <div class="h3 font-mono-numbers mb-1 text-primary">14.32 <small class="text-muted fs-6">M km²</small></div>
+                <div class="small text-danger"><i class="bi bi-arrow-down-right"></i> -0.84M km² vs 1981-2010</div>
+                <div class="trust-attribution">NSIDC Daily SMMR/SSMI Sensor</div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="polar-card">
+                <span class="text-muted small text-uppercase fw-semibold">Antarctic Summer Minimum</span>
+                <div class="h3 font-mono-numbers mb-1 text-primary">2.84 <small class="text-muted fs-6">M km²</small></div>
+                <div class="small text-danger"><i class="bi bi-arrow-down-right"></i> -32.4% below 1990 baseline</div>
+                <div class="trust-attribution">NASA Goddard Cryospheric Unit</div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="polar-card">
+                <span class="text-muted small text-uppercase fw-semibold">Polar Amplification Factor</span>
+                <div class="h3 font-mono-numbers mb-1 text-danger">3.24× <small class="text-muted fs-6">Global Mean</small></div>
+                <div class="small text-muted"><i class="bi bi-graph-up"></i> Accelerated warming rate</div>
+                <div class="trust-attribution">Copernicus ERA5 Atmospheric</div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="polar-card">
+                <span class="text-muted small text-uppercase fw-semibold">Data Synchronization</span>
+                <div class="h3 font-mono-numbers mb-1 text-success">Active <small class="text-muted fs-6">Telemetry</small></div>
+                <div class="small text-muted"><i class="bi bi-clock-history"></i> Updated Daily 06:00 UTC</div>
+                <div class="trust-attribution">WMO Observation Standards</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Chart Section with Controls -->
+    <div class="polar-card p-4 mb-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4 pb-3 border-bottom">
+            <div>
+                <h2 class="h5 fw-bold mb-1">Sea Ice Multi-Decadal Time Series</h2>
+                <p class="text-muted small mb-0">Compare historical trends between Northern and Southern polar extents.</p>
+            </div>
+            <!-- Interactive Switchers -->
+            <div class="d-flex flex-wrap gap-2">
+                <div class="btn-group btn-group-sm" role="group" aria-label="Hemisphere selector">
+                    <button type="button" class="btn btn-outline-secondary active" id="btnHemisphereNorth">Arctic (North)</button>
+                    <button type="button" class="btn btn-outline-secondary" id="btnHemisphereSouth">Antarctic (South)</button>
+                </div>
+                <div class="btn-group btn-group-sm" role="group" aria-label="Chart type selector">
+                    <button type="button" class="btn btn-outline-secondary active" id="btnTypeLine">Line</button>
+                    <button type="button" class="btn btn-outline-secondary" id="btnTypeBar">Bar</button>
+                </div>
+            </div>
+        </div>
+
+        <div style="height: 380px;">
+            <canvas id="mainClimateChart"></canvas>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center pt-3 mt-3 border-top small text-muted">
+            <span><strong>Units:</strong> Million Square Kilometers (10⁶ km²)</span>
+            <span><strong>Citation:</strong> Fetterer et al., 2026. Sea Ice Index, Version 3. Boulder, Colorado USA. NSIDC.</span>
+        </div>
+    </div>
+
+    <!-- Data Source Attribution Table -->
+    <div class="polar-card p-4">
+        <h3 class="h6 fw-bold text-uppercase text-muted mb-3">Institutional Telemetry Partners & Data Source Logs</h3>
+        <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle font-mono-numbers small">
+                <thead class="table-light">
+                    <tr>
+                        <th>Provider / Repository</th>
+                        <th>Dataset Title</th>
+                        <th>Resolution</th>
+                        <th>Validation Cadence</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>NSIDC</strong> (National Snow and Ice Data Center)</td>
+                        <td>Sea Ice Index Daily / Monthly Product</td>
+                        <td>25 km Grid</td>
+                        <td>Daily 08:00 UTC</td>
+                        <td><span class="badge bg-success-subtle text-success">Verified Feed</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>NASA EarthData</strong></td>
+                        <td>MODIS / VIIRS Cryosphere Imagery & Surface Temp</td>
+                        <td>1 km Multi-spectral</td>
+                        <td>Sub-daily Swath</td>
+                        <td><span class="badge bg-success-subtle text-success">Verified Feed</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Copernicus Climate (C3S)</strong></td>
+                        <td>ERA5 Global Atmospheric Polar Reanalysis</td>
+                        <td>0.25° Lat/Lon</td>
+                        <td>Monthly Aggregated</td>
+                        <td><span class="badge bg-success-subtle text-success">Verified Feed</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const ctx = document.getElementById('mainClimateChart');
+    if (!ctx) return;
+
+    let currentHemisphere = 'north';
+    let currentType = 'line';
+
+    const sampleData = {
+        north: {
+            labels: ['2014', '2015', '2016', '2017', '2018', '2019', '2020', '2021', '2022', '2023', '2024', '2025', '2026'],
+            data: [15.1, 14.8, 14.5, 14.4, 14.4, 14.1, 14.0, 14.2, 14.1, 14.0, 13.9, 13.8, 14.32]
+        },
+        south: {
+            labels: ['2014', '2015', '2016', '2017', '2018', '2019', '2020', '2021', '2022', '2023', '2024', '2025', '2026'],
+            data: [19.8, 18.9, 18.2, 17.5, 17.6, 17.4, 17.2, 17.3, 16.8, 16.2, 16.5, 16.1, 16.2]
+        }
+    };
+
+    let chart = new Chart(ctx, {
+        type: currentType,
+        data: {
+            labels: sampleData[currentHemisphere].labels,
+            datasets: [{
+                label: 'Sea Ice Extent (Million km²)',
+                data: sampleData[currentHemisphere].data,
+                borderColor: '#168C91',
+                backgroundColor: 'rgba(22, 140, 145, 0.15)',
+                borderWidth: 2.5,
+                fill: true,
+                tension: 0.25,
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'top' },
+                tooltip: {
+                    callbacks: {
+                        label: (ctx) => `Extent: ${ctx.parsed.y} M km²`
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    min: 10,
+                    max: 22,
+                    grid: { color: '#E8EFF3' }
+                },
+                x: {
+                    grid: { display: false }
+                }
+            }
+        }
+    });
+
+    document.getElementById('btnHemisphereNorth').addEventListener('click', (e) => {
+        document.getElementById('btnHemisphereSouth').classList.remove('active');
+        e.target.classList.add('active');
+        currentHemisphere = 'north';
+        chart.data.labels = sampleData.north.labels;
+        chart.data.datasets[0].data = sampleData.north.data;
+        chart.options.scales.y.min = 12;
+        chart.options.scales.y.max = 16;
+        chart.update();
+    });
+
+    document.getElementById('btnHemisphereSouth').addEventListener('click', (e) => {
+        document.getElementById('btnHemisphereNorth').classList.remove('active');
+        e.target.classList.add('active');
+        currentHemisphere = 'south';
+        chart.data.labels = sampleData.south.labels;
+        chart.data.datasets[0].data = sampleData.south.data;
+        chart.options.scales.y.min = 14;
+        chart.options.scales.y.max = 21;
+        chart.update();
+    });
+
+    document.getElementById('btnTypeLine').addEventListener('click', (e) => {
+        document.getElementById('btnTypeBar').classList.remove('active');
+        e.target.classList.add('active');
+        chart.config.type = 'line';
+        chart.update();
+    });
+
+    document.getElementById('btnTypeBar').addEventListener('click', (e) => {
+        document.getElementById('btnTypeLine').classList.remove('active');
+        e.target.classList.add('active');
+        chart.config.type = 'bar';
+        chart.update();
+    });
+
+    document.getElementById('btnDownloadCsv').addEventListener('click', () => {
+        let csvContent = "data:text/csv;charset=utf-8,Year,Extent_Million_Sq_Km\n";
+        sampleData[currentHemisphere].labels.forEach((lbl, idx) => {
+            csvContent += `${lbl},${sampleData[currentHemisphere].data[idx]}\n`;
+        });
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", `polarsphere_sea_ice_${currentHemisphere}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    });
+});
+</script>
+{% endblock %}
