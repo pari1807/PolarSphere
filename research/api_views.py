@@ -3,8 +3,61 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework import status as drf_status
 from django.db.models import Q, F
-from .models import Category, Paper, Bookmark
-from .serializers import CategorySerializer, PaperListSerializer, PaperDetailSerializer
+from .models import Category, Paper, Bookmark, ResearchResource
+from .serializers import CategorySerializer, PaperListSerializer, PaperDetailSerializer, ResearchResourceSerializer
+
+
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def api_research_resources(request):
+    qs = ResearchResource.objects.filter(status='published')
+    region = request.GET.get('region')
+    topic = request.GET.get('topic')
+    search = request.GET.get('search')
+
+    if region and region != 'all':
+        if region in ('arctic', 'antarctic'):
+            qs = qs.filter(Q(region=region) | Q(region='both'))
+        else:
+            qs = qs.filter(region=region)
+    if search:
+        qs = qs.filter(
+            Q(title__icontains=search)
+            | Q(authors__icontains=search)
+            | Q(publisher__icontains=search)
+            | Q(journal__icontains=search)
+            | Q(keywords__icontains=search)
+            | Q(abstract__icontains=search)
+        )
+    items = list(qs)
+    if topic and topic != 'all':
+        low = topic.lower()
+        items = [
+            it for it in items
+            if any(low == t.lower() for t in (it.topics or []))
+            or low in (it.category or '').lower()
+            or low in (it.keywords or '').lower()
+        ]
+    return Response(ResearchResourceSerializer(items, many=True).data)
+
+
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def api_research_resource_detail(request, resource_id):
+    try:
+        res = ResearchResource.objects.get(pk=resource_id, status='published')
+    except ResearchResource.DoesNotExist:
+        return Response({'error': 'Research publication not found.'}, status=404)
+    return Response(ResearchResourceSerializer(res).data)
+
+
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def api_research_resource_categories(request):
+    return Response([
+        'Arctic', 'Antarctic', 'Sea ice', 'Ice sheets',
+        'Climate modelling', 'Remote sensing', 'Polar amplification', 'Climate projections',
+    ])
 
 
 @api_view(['GET'])

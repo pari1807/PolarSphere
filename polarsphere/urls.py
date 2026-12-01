@@ -20,6 +20,7 @@ from core import admin_api_views as core_admin_api
 from accounts import api_views as accounts_api
 from research import api_views as research_api
 from climate import api_views as climate_api
+from climate import lab_outlook_api as lab_api
 from observatory import api_views as observatory_api
 from events import api_views as events_api
 from community import api_views as community_api
@@ -29,7 +30,7 @@ from accounts import admin_api
 
 urlpatterns = [
     # ── React Admin SPA Routes (must precede Django Admin) ──
-    re_path(r'^admin/(dashboard|research|communities|events|users|content|analytics|health|login)(/.*)?$', core_views.react_app_view, name='react_admin_spa'),
+    re_path(r'^admin/(dashboard|research|research-library|climate-datasets|communities|events|users|content|analytics|health|login)(/.*)?$', core_views.react_app_view, name='react_admin_spa'),
 
     # ── Django Native Admin ──────────────────────────────
     path('admin/', admin.site.urls),
@@ -53,12 +54,32 @@ urlpatterns = [
     path('api/research/papers/', research_api.api_papers, name='api_papers'),
     path('api/research/papers/<int:paper_id>/', research_api.api_paper_detail, name='api_paper_detail'),
     path('api/research/papers/<int:paper_id>/bookmark/', research_api.api_toggle_bookmark, name='api_toggle_bookmark'),
+    path('api/research-resources/', research_api.api_research_resources, name='api_research_resources'),
+    path('api/research-resources/categories/', research_api.api_research_resource_categories, name='api_research_resource_categories'),
+    path('api/research-resources/<int:resource_id>/', research_api.api_research_resource_detail, name='api_research_resource_detail'),
 
-    # Climate
+    # Climate & Scientific Libraries / Labs / Country Outlook
     path('api/climate/overview/', climate_api.api_climate_overview, name='api_climate_overview'),
     path('api/climate/sea-ice/', climate_api.api_sea_ice, name='api_sea_ice'),
     path('api/climate/temperature/', climate_api.api_temperature, name='api_temperature'),
     path('api/climate/sources/', climate_api.api_data_sources, name='api_data_sources'),
+
+    path('api/climate-datasets/', lab_api.api_climate_datasets, name='api_climate_datasets'),
+    path('api/climate-datasets/<int:dataset_id>/', lab_api.api_climate_dataset_detail, name='api_climate_dataset_detail'),
+
+    path('api/climate-lab/upload/', lab_api.api_lab_upload, name='api_lab_upload'),
+    path('api/climate-lab/load-sample/', lab_api.api_lab_load_sample, name='api_lab_load_sample'),
+    path('api/climate-lab/datasets/', lab_api.api_lab_datasets, name='api_lab_datasets'),
+    path('api/climate-lab/datasets/<int:upload_id>/', lab_api.api_lab_dataset_detail, name='api_lab_dataset_detail'),
+    path('api/climate-lab/datasets/<int:upload_id>/analyze/', lab_api.api_lab_analyze, name='api_lab_analyze'),
+    path('api/climate-lab/analyses/', lab_api.api_lab_analyses, name='api_lab_analyses'),
+
+    path('api/climate-outlook/countries/', lab_api.api_outlook_countries, name='api_outlook_countries'),
+    path('api/climate-outlook/<str:country_code>/historical/', lab_api.api_outlook_historical, name='api_outlook_historical'),
+    path('api/climate-outlook/<str:country_code>/seasonal/', lab_api.api_outlook_seasonal, name='api_outlook_seasonal'),
+    path('api/climate-outlook/<str:country_code>/projections/', lab_api.api_outlook_projections, name='api_outlook_projections'),
+    path('api/climate-outlook/<str:country_code>/polar-connections/', lab_api.api_outlook_polar_connections, name='api_outlook_polar_connections'),
+    path('api/climate-outlook/<str:country_code>/report/', lab_api.api_outlook_report, name='api_outlook_report'),
 
     # Observatory
     path('api/observatory/stations/geojson/', observatory_api.api_stations_geojson, name='api_stations_geojson'),
@@ -106,6 +127,11 @@ urlpatterns = [
     path('api/admin-panel/content/<str:content_type>/<int:item_id>/', core_admin_api.admin_content_item, name='admin_api_content_item'),
     path('api/admin-panel/analytics/', core_admin_api.admin_analytics, name='admin_api_analytics'),
     path('api/admin-panel/health/', core_admin_api.admin_system_health, name='admin_api_health'),
+    path('api/admin-panel/research-resources/', core_admin_api.admin_research_resources, name='admin_api_research_resources'),
+    path('api/admin-panel/research-resources/<int:resource_id>/', core_admin_api.admin_research_resource_detail, name='admin_api_research_resource_detail'),
+    path('api/admin-panel/research-resources/<int:resource_id>/verify/', core_admin_api.admin_research_resource_verify, name='admin_api_research_resource_verify'),
+    path('api/admin-panel/climate-datasets/', core_admin_api.admin_climate_datasets, name='admin_api_climate_datasets'),
+    path('api/admin-panel/climate-datasets/<int:dataset_id>/', core_admin_api.admin_climate_dataset_detail, name='admin_api_climate_dataset_detail'),
 
     # Media Center
     path('api/media/photos/', media_api.api_photos, name='api_photos'),

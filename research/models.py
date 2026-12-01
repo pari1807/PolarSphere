@@ -66,3 +66,45 @@ class Bookmark(models.Model):
 
     def __str__(self):
         return f"{self.user.username} saved {self.paper.title}"
+
+
+class ResearchResource(models.Model):
+    """Curated external scientific publications for the Polar Research Library."""
+    REGION_CHOICES = [
+        ('arctic', 'Arctic'),
+        ('antarctic', 'Antarctic'),
+        ('both', 'Arctic & Antarctic (Bipolar)'),
+    ]
+    STATUS_CHOICES = [
+        ('published', 'Published'),
+        ('draft', 'Draft'),
+        ('archived', 'Archived'),
+    ]
+
+    title = models.CharField(max_length=350)
+    slug = models.SlugField(max_length=380, unique=True)
+    authors = models.CharField(max_length=500, blank=True, default='')
+    publisher = models.CharField(max_length=200)
+    journal = models.CharField(max_length=220, blank=True, default='')
+    year = models.IntegerField()
+    region = models.CharField(max_length=20, choices=REGION_CHOICES, default='both')
+    category = models.CharField(max_length=100, default='Polar Science')
+    topics = models.JSONField(default=list, blank=True, help_text="Filter tags e.g. Sea ice, Remote sensing")
+    abstract = models.TextField(blank=True, default='')
+    keywords = models.CharField(max_length=400, blank=True, default='')
+    doi = models.CharField(max_length=120, blank=True, default='')
+    article_url = models.URLField(max_length=500)
+    pdf_url = models.URLField(max_length=500, blank=True, default='')
+    is_open_access = models.BooleanField(default=True)
+    pdf_available = models.BooleanField(default=False)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='published')
+    is_featured = models.BooleanField(default=False)
+    last_verified_at = models.DateTimeField(blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-year', 'title']
+
+    def __str__(self):
+        return f"{self.title} ({self.year})"

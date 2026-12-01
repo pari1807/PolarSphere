@@ -13,8 +13,10 @@ from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 from rest_framework.response import Response
 
 from accounts.models import User
-from research.models import Category, Paper
-from research.serializers import PaperDetailSerializer
+from research.models import Category, Paper, ResearchResource
+from research.serializers import PaperDetailSerializer, ResearchResourceSerializer
+from climate.models import SeaIceReading, TemperatureReading, DataSourceLog, ClimateDataset
+from climate.serializers import ClimateDatasetSerializer
 from community.models import Community, CommunityMembership, Thread, Question, Report
 from community.serializers import (
     CommunitySerializer, CommunityMembershipSerializer,
@@ -850,3 +852,182 @@ def admin_system_health(request):
             for log in DataSourceLog.objects.all()
         ],
     })
+
+
+# ─────────────────────────────────────────────────────────────────
+# 9. MODULE 5: POLAR RESEARCH LIBRARY MANAGEMENT
+# ─────────────────────────────────────────────────────────────────
+@api_view(['GET', 'POST'])
+@permission_classes([IsAdminStaff])
+def admin_research_resources(request):
+    if request.method == 'GET':
+        qs = ResearchResource.objects.all()
+        status_f = request.GET.get('status')
+        if status_f and status_f != 'all':
+            qs = qs.filter(status=status_f)
+        return Response(ResearchResourceSerializer(qs, many=True).data)
+
+    d = request.data
+    title = (d.get('title') or '').strip()
+    article_url = (d.get('article_url') or '').strip()
+    if not title or not article_url:
+        return Response({'error': 'Title and article_url are required.'}, status=400)
+
+    topics = d.get('topics') or []
+    if isinstance(topics, str):
+        topics = [t.strip() for t in topics.split(',') if t.strip()]
+
+    obj = ResearchResource.objects.create(
+        title=title,
+        slug=_unique_slug(ResearchResource, d.get('slug') or title),
+        authors=d.get('authors', ''),
+        publisher=d.get('publisher', 'Scientific Publisher'),
+        journal=d.get('journal', ''),
+        year=int(d.get('year') or 2026),
+        region=d.get('region', 'both'),
+        category=d.get('category', 'Polar Science'),
+        topics=topics,
+        abstract=d.get('abstract', ''),
+        keywords=d.get('keywords', ''),
+        doi=d.get('doi', ''),
+        article_url=article_url,
+        pdf_url=d.get('pdf_url', ''),
+        is_open_access=bool(d.get('is_open_access', True)),
+        pdf_available=bool(d.get('pdf_url')),
+        status=d.get('status', 'published'),
+        is_featured=bool(d.get('is_featured', False)),
+        last_verified_at=timezone.now(),
+    )
+    return Response(ResearchResourceSerializer(obj).data, status=drf_status.HTTP_201_CREATED)
+
+
+@api_view(['PATCH', 'DELETE'])
+@permission_classes([IsAdminStaff])
+def admin_research_resource_detail(request, resource_id):
+    try:
+        obj = ResearchResource.objects.get(pk=resource_id)
+    except ResearchResource.DoesNotExist:
+        return Response({'error': 'Research resource not found.'}, status=404)
+
+    if request.method == 'DELETE':
+        obj.delete()
+        return Response({'message': 'Deleted.'})
+
+    d = request.data
+    for f in ('title', 'authors', 'publisher', 'journal', 'region', 'category', 'abstract', 'keywords', 'doi', 'article_url', 'pdf_url', 'status'):
+        if f in d:
+            setattr(obj, f, d[f])
+    if 'year' in d and d['year']:
+        obj.year = int(d['year'])
+    if 'topics' in d:
+        t = d['topics']
+        obj.topics = [x.strip() for x in t.split(',') if x.strip()] if isinstance(t, str) else t
+    for bf in ('is_open_access', 'pdf_available', 'is_featured'):
+        if bf in d:
+            setattr(obj, bf, bool(d[bf]))
+    obj.save()
+    return Response(ResearchResourceSerializer(obj).data)
+
+
+@api_view(['POST'])
+@permission_classes([IsAdminStaff])
+def admin_research_resource_verify(request, resource_id):
+    try:
+        obj = ResearchResource.objects.get(pk=resource_id)
+    except ResearchResource.DoesNotExist:
+        return Response({'error': 'Not found.'}, status=404)
+
+    article_status = None
+    pdf_status = None
+    try:
+        r = requests.head(obj.article_url, headers={'User-Agent': 'PolarSphere/2.0'}, timeout=8, allow_redirects=True)
+        article_status = r.status_code
+    except requests.exceptions.RequestException:
+        article_status = 0
+    if obj.pdf_url:
+        try:
+            rp = requests.head(obj.pdf_url, headers={'User-Agent': 'PolarSphere/2.0'}, timeout=8, allow_redirects=True)
+            pdf_status = rp.status_code
+        except requests.exceptions.RequestException:
+            pdf_status = 0
+
+    obj.last_verified_at = timezone.now()
+    obj.save()
+    return Response({
+        'id': obj.id,
+        'article_http_status': article_status,
+        'pdf_http_status': pdf_status,
+        'last_verified_at': obj.last_verified_at,
+    })
+
+
+# ─────────────────────────────────────────────────────────────────
+# 10. MODULE 5: CLIMATE DATASET CATALOGUE MANAGEMENT
+# ─────────────────────────────────────────────────────────────────
+@api_view(['GET', 'POST'])
+@permission_classes([IsAdminStaff])
+def admin_climate_datasets(request):
+    if request.method == 'GET':
+        return Response(ClimateDatasetSerializer(ClimateDataset.objects.all(), many=True).data)
+
+    d = request.data
+    title = (d.get('title') or '').strip()
+    official_url = (d.get('official_url') or '').strip()
+    if not title or not official_url:
+        return Response({'error': 'Title and official_url are required.'}, status=400)
+
+    vars_list = d.get('variables_available') or []
+    if isinstance(vars_list, str):
+        vars_list = [v.strip() for v in vars_list.split(',') if v.strip()]
+
+    obj = ClimateDataset.objects.create(
+        title=title,
+        slug=_unique_slug(ClimateDataset, d.get('slug') or title),
+        provider=d.get('provider', ''),
+        dataset_type=d.get('dataset_type', 'observation'),
+        description=d.get('description', ''),
+        variables_available=vars_list,
+        geographic_coverage=d.get('geographic_coverage', 'Global'),
+        temporal_coverage=d.get('temporal_coverage', ''),
+        spatial_resolution=d.get('spatial_resolution', ''),
+        temporal_resolution=d.get('temporal_resolution', ''),
+        file_formats=d.get('file_formats', 'CSV, NetCDF'),
+        license_info=d.get('license_info', 'Open Scientific Data'),
+        attribution_text=d.get('attribution_text', ''),
+        official_url=official_url,
+        documentation_url=d.get('documentation_url', ''),
+        sample_download_url=d.get('sample_download_url', ''),
+        requires_auth_or_catalogue=bool(d.get('requires_auth_or_catalogue', False)),
+        access_procedure=d.get('access_procedure', ''),
+        doi=d.get('doi', ''),
+        last_verified_date=timezone.now().date(),
+        is_active=bool(d.get('is_active', True)),
+        is_featured=bool(d.get('is_featured', False)),
+    )
+    return Response(ClimateDatasetSerializer(obj).data, status=drf_status.HTTP_201_CREATED)
+
+
+@api_view(['PATCH', 'DELETE'])
+@permission_classes([IsAdminStaff])
+def admin_climate_dataset_detail(request, dataset_id):
+    try:
+        obj = ClimateDataset.objects.get(pk=dataset_id)
+    except ClimateDataset.DoesNotExist:
+        return Response({'error': 'Dataset not found.'}, status=404)
+
+    if request.method == 'DELETE':
+        obj.delete()
+        return Response({'message': 'Deleted.'})
+
+    d = request.data
+    for f in ('title', 'provider', 'dataset_type', 'description', 'geographic_coverage', 'temporal_coverage', 'spatial_resolution', 'temporal_resolution', 'file_formats', 'license_info', 'attribution_text', 'official_url', 'documentation_url', 'sample_download_url', 'access_procedure', 'doi'):
+        if f in d:
+            setattr(obj, f, d[f])
+    if 'variables_available' in d:
+        v = d['variables_available']
+        obj.variables_available = [x.strip() for x in v.split(',') if x.strip()] if isinstance(v, str) else v
+    for bf in ('requires_auth_or_catalogue', 'is_active', 'is_featured'):
+        if bf in d:
+            setattr(obj, bf, bool(d[bf]))
+    obj.save()
+    return Response(ClimateDatasetSerializer(obj).data)

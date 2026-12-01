@@ -4,12 +4,14 @@ import { useAuth } from '../context/AuthContext';
 import {
   Globe2, LayoutDashboard, BookOpen, Users, Calendar,
   UserCog, FileText, BarChart3, Activity, LogOut,
-  ExternalLink, ShieldCheck, Menu, X
+  ExternalLink, ShieldCheck, Menu, X, Library, Database
 } from 'lucide-react';
 
 const ADMIN_NAV = [
   { to: '/admin/dashboard', label: 'Mission Control', icon: LayoutDashboard },
-  { to: '/admin/research', label: 'Research Papers', icon: BookOpen },
+  { to: '/admin/research-library', label: 'Research Library (DOIs)', icon: Library },
+  { to: '/admin/climate-datasets', label: 'Dataset Catalogue', icon: Database },
+  { to: '/admin/research', label: 'Manuscripts (PDF)', icon: BookOpen },
   { to: '/admin/communities', label: 'Communities & Mod', icon: Users },
   { to: '/admin/events', label: 'Events Portal', icon: Calendar },
   { to: '/admin/users', label: 'Users Directory', icon: UserCog },

@@ -6,6 +6,8 @@ import AdminLayout from './admin/AdminLayout';
 import AdminLogin from './admin/pages/AdminLogin';
 import AdminDashboard from './admin/pages/AdminDashboard';
 import AdminResearch from './admin/pages/AdminResearch';
+import AdminResearchLibrary from './admin/pages/AdminResearchLibrary';
+import AdminClimateDatasets from './admin/pages/AdminClimateDatasets';
 import AdminCommunities from './admin/pages/AdminCommunities';
 import AdminEvents from './admin/pages/AdminEvents';
 import AdminUsers from './admin/pages/AdminUsers';
@@ -18,6 +20,10 @@ import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
 import ResearchHub from './pages/ResearchHub';
 import ResearchDetail from './pages/ResearchDetail';
+import ResearchLibrary from './pages/ResearchLibrary';
+import ClimateDataLibrary from './pages/ClimateDataLibrary';
+import ClimateDataLab from './pages/ClimateDataLab';
+import CountryClimateOutlook from './pages/CountryClimateOutlook';
 import ClimateDashboard from './pages/ClimateDashboard';
 import Observatory from './pages/Observatory';
 import Events from './pages/Events';
@@ -40,6 +46,10 @@ export default function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/research-library" element={<ResearchLibrary />} />
+            <Route path="/climate-data-library" element={<ClimateDataLibrary />} />
+            <Route path="/climate-data-lab" element={<ClimateDataLab />} />
+            <Route path="/country-climate-outlook" element={<CountryClimateOutlook />} />
             <Route path="/research" element={<ResearchHub />} />
             <Route path="/research/:id" element={<ResearchDetail />} />
             <Route path="/climate" element={<ClimateDashboard />} />
@@ -65,6 +75,8 @@ export default function App() {
           >
             <Route index element={<Navigate to="/admin/dashboard" replace />} />
             <Route path="dashboard" element={<AdminDashboard />} />
+            <Route path="research-library" element={<AdminResearchLibrary />} />
+            <Route path="climate-datasets" element={<AdminClimateDatasets />} />
             <Route path="research" element={<AdminResearch />} />
             <Route path="communities" element={<AdminCommunities />} />
             <Route path="events" element={<AdminEvents />} />

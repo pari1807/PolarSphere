@@ -1,5 +1,23 @@
 from rest_framework import serializers
-from .models import Category, Paper, Bookmark
+from .models import Category, Paper, Bookmark, ResearchResource
+
+
+class ResearchResourceSerializer(serializers.ModelSerializer):
+    region_display = serializers.CharField(source='get_region_display', read_only=True)
+    keywords_list = serializers.SerializerMethodField()
+
+    class Meta:
+        model = ResearchResource
+        fields = [
+            'id', 'title', 'slug', 'authors', 'publisher', 'journal',
+            'year', 'region', 'region_display', 'category', 'topics',
+            'abstract', 'keywords', 'keywords_list', 'doi',
+            'article_url', 'pdf_url', 'is_open_access', 'pdf_available',
+            'status', 'is_featured', 'last_verified_at', 'created_at',
+        ]
+
+    def get_keywords_list(self, obj):
+        return [k.strip() for k in (obj.keywords or '').split(',') if k.strip()]
 
 
 class CategorySerializer(serializers.ModelSerializer):

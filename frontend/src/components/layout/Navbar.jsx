@@ -4,13 +4,16 @@ import { useAuth } from '../../context/AuthContext';
 import {
   Globe2, BookOpen, BarChart3, Map, Calendar,
   Users, Image, GraduationCap, User, LogOut,
-  Menu, X, ChevronDown, ShieldCheck
+  Menu, X, ChevronDown, ShieldCheck, Library, Database, FlaskConical, Compass
 } from 'lucide-react';
 
 const NAV_ITEMS = [
-  { to: '/research', label: 'Research', icon: BookOpen },
+  { to: '/research-library', label: 'Library', icon: Library },
+  { to: '/climate-data-library', label: 'Datasets', icon: Database },
+  { to: '/climate-data-lab', label: 'Data Lab', icon: FlaskConical },
+  { to: '/country-climate-outlook', label: 'Outlook', icon: Compass },
   { to: '/climate', label: 'Climate', icon: BarChart3 },
-  { to: '/observatory', label: 'Observatory', icon: Map },
+  { to: '/observatory', label: 'Map', icon: Map },
   { to: '/events', label: 'Events', icon: Calendar },
   { to: '/community', label: 'Community', icon: Users },
   { to: '/media', label: 'Media', icon: Image },
@@ -52,7 +55,7 @@ export default function Navbar() {
               <Link
                 key={to}
                 to={to}
-                className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium no-underline transition-colors duration-150 ${
+                className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium no-underline transition-colors duration-150 ${
                   active
                     ? 'bg-[#168C91] text-white shadow-sm'
                     : 'text-slate-300 hover:text-white hover:bg-white/5'
