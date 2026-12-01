@@ -13,6 +13,7 @@ from rest_framework.parsers import MultiPartParser, FormParser, JSONParser
 from rest_framework.response import Response
 
 from accounts.models import User
+from django.contrib.sessions.models import Session
 from research.models import Category, Paper, ResearchResource
 from research.serializers import PaperDetailSerializer, ResearchResourceSerializer
 from climate.models import SeaIceReading, TemperatureReading, DataSourceLog, ClimateDataset
@@ -66,6 +67,9 @@ def admin_overview(request):
     now = timezone.now()
     total_users = User.objects.count()
     active_users = User.objects.filter(is_active=True).count()
+    logged_in_total = User.objects.filter(last_login__isnull=False).count()
+    logged_in_24h = User.objects.filter(last_login__gte=now - timedelta(hours=24)).count()
+    active_sessions = Session.objects.filter(expire_date__gte=now).count()
     total_papers = Paper.objects.count()
     published_papers = Paper.objects.filter(status='published').count()
     draft_papers = Paper.objects.filter(status='draft').count()
@@ -115,6 +119,9 @@ def admin_overview(request):
         'stats': {
             'total_users': total_users,
             'active_users': active_users,
+            'logged_in_total': logged_in_total,
+            'logged_in_24h': logged_in_24h,
+            'active_sessions': active_sessions,
             'total_papers': total_papers,
             'published_papers': published_papers,
             'draft_papers': draft_papers,
@@ -700,10 +707,12 @@ def admin_analytics(request):
         since = now - timedelta(days=int(days))
 
     users_qs = User.objects.all()
+    logins_qs = User.objects.filter(last_login__isnull=False)
     papers_qs = Paper.objects.all()
     regs_qs = Registration.objects.all()
     if since:
         users_qs = users_qs.filter(date_joined__gte=since)
+        logins_qs = logins_qs.filter(last_login__gte=since)
         papers_qs = papers_qs.filter(created_at__gte=since)
         regs_qs = regs_qs.filter(registered_at__gte=since)
 
@@ -713,6 +722,23 @@ def admin_analytics(request):
         .annotate(count=Count('id'))
         .order_by('day')
     )
+    login_activity = list(
+        logins_qs.annotate(day=TruncDate('last_login'))
+        .values('day')
+        .annotate(count=Count('id'))
+        .order_by('day')
+    )
+    recent_logins = [
+        {
+            'id': u.id,
+            'username': u.username,
+            'role': u.get_role_display(),
+            'institution': u.institution,
+            'is_staff': u.is_staff,
+            'last_login': u.last_login.isoformat() if u.last_login else None,
+        }
+        for u in User.objects.filter(last_login__isnull=False).order_by('-last_login')[:8]
+    ]
     user_roles = list(
         User.objects.values('role').annotate(count=Count('id')).order_by('-count')
     )
@@ -741,7 +767,17 @@ def admin_analytics(request):
 
     return Response({
         'days_filter': days,
+        'users_summary': {
+            'total_users': User.objects.count(),
+            'active_users': User.objects.filter(is_active=True).count(),
+            'logged_in_total': User.objects.filter(last_login__isnull=False).count(),
+            'logged_in_24h': User.objects.filter(last_login__gte=now - timedelta(hours=24)).count(),
+            'logged_in_in_period': logins_qs.count(),
+            'active_sessions': Session.objects.filter(expire_date__gte=now).count(),
+        },
         'user_growth': [{'date': str(x['day']), 'count': x['count']} for x in user_growth],
+        'login_activity': [{'date': str(x['day']), 'count': x['count']} for x in login_activity],
+        'recent_logins': recent_logins,
         'user_roles': user_roles,
         'paper_by_year': paper_by_year,
         'paper_by_category': [{'category': x['category__name'], 'count': x['count']} for x in paper_by_category],

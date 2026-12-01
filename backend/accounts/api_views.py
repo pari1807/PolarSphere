@@ -5,6 +5,7 @@ from rest_framework.response import Response
 from django.contrib.auth import login, logout
 from django.middleware.csrf import get_token
 from django.views.decorators.csrf import ensure_csrf_cookie
+from .authentication import issue_auth_token
 from .serializers import RegisterSerializer, LoginSerializer, UserProfileSerializer
 
 
@@ -25,6 +26,8 @@ def api_register(request):
     login(request, user)
     return Response({
         'user': UserProfileSerializer(user).data,
+        'token': issue_auth_token(user),
+        'csrfToken': get_token(request),
         'message': f'Welcome to PolarSphere, {user.username}!',
     }, status=drf_status.HTTP_201_CREATED)
 
@@ -38,6 +41,8 @@ def api_login(request):
     login(request, user)
     return Response({
         'user': UserProfileSerializer(user).data,
+        'token': issue_auth_token(user),
+        'csrfToken': get_token(request),
         'message': 'Signed in successfully.',
     })
 
@@ -46,18 +51,22 @@ def api_login(request):
 @permission_classes([IsAuthenticated])
 def api_logout(request):
     logout(request)
-    return Response({'message': 'Signed out.'})
+    return Response({'message': 'Signed out.', 'csrfToken': get_token(request)})
 
 
 @api_view(['GET'])
 @permission_classes([AllowAny])
+@ensure_csrf_cookie
 def api_me(request):
+    token = get_token(request)
     if request.user.is_authenticated:
         return Response({
             'authenticated': True,
             'user': UserProfileSerializer(request.user).data,
+            'token': issue_auth_token(request.user),
+            'csrfToken': token,
         })
-    return Response({'authenticated': False, 'user': None})
+    return Response({'authenticated': False, 'user': None, 'csrfToken': token})
 
 
 @api_view(['PATCH'])

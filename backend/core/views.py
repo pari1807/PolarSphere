@@ -83,13 +83,20 @@ def api_public_landing(request):
 
 def serve_protected_lab_media(request, path):
     """Enforces authentication & ownership on private uploaded Climate Data Lab files."""
+    from accounts.authentication import verify_auth_token
     from climate.models import UserClimateUpload
-    if not request.user.is_authenticated:
+
+    user = request.user if request.user.is_authenticated else None
+    if not user:
+        auth_header = request.META.get('HTTP_AUTHORIZATION', '').strip()
+        if auth_header.lower().startswith('bearer '):
+            user = verify_auth_token(auth_header.split(None, 1)[1].strip())
+    if not user:
         return JsonResponse({'detail': 'Authentication credentials were not provided.'}, status=401)
     clean_path = path.lstrip('/')
     rel_file = f'climate_lab/{clean_path}'
-    if not (request.user.is_staff or request.user.is_superuser):
-        owns_file = UserClimateUpload.objects.filter(user=request.user, file=rel_file).exists()
+    if not (user.is_staff or user.is_superuser):
+        owns_file = UserClimateUpload.objects.filter(user=user, file=rel_file).exists()
         if not owns_file:
             return JsonResponse({'detail': 'You do not have permission to access this file.'}, status=403)
     return serve(request, clean_path, document_root=settings.MEDIA_ROOT / 'climate_lab')

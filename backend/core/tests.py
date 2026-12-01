@@ -157,7 +157,18 @@ class PolarSpherePortalTests(TestCase):
             is_staff=True,
         )
         self.assertTrue(self.client.login(username='staff_tester', password='StaffPassword2026!'))
-        self.assertEqual(self.client.get('/api/admin-panel/overview/').status_code, 200)
+        ov = self.client.get('/api/admin-panel/overview/')
+        self.assertEqual(ov.status_code, 200)
+        self.assertIn('logged_in_24h', ov.json()['stats'])
+        self.assertIn('active_sessions', ov.json()['stats'])
+
+        an = self.client.get('/api/admin-panel/analytics/?days=30')
+        self.assertEqual(an.status_code, 200)
+        an_data = an.json()
+        self.assertIn('users_summary', an_data)
+        self.assertGreaterEqual(an_data['users_summary']['logged_in_24h'], 1)
+        self.assertIn('login_activity', an_data)
+        self.assertIn('recent_logins', an_data)
 
     def test_private_lab_media_protected(self):
         res_anon = self.client.get('/media/climate_lab/2026/12/sample.csv')
@@ -165,3 +176,38 @@ class PolarSpherePortalTests(TestCase):
         self.client.login(username='test_scientist', password='TestPassword2026!')
         res_non_owner = self.client.get('/media/climate_lab/2026/12/sample.csv')
         self.assertEqual(res_non_owner.status_code, 403)
+
+    def test_bearer_token_persists_session_without_cookies(self):
+        login_res = self.client.post(
+            '/api/auth/login/',
+            {'username': 'test_scientist', 'password': 'TestPassword2026!'},
+            content_type='application/json',
+        )
+        self.assertEqual(login_res.status_code, 200)
+        token = login_res.json().get('token')
+        self.assertTrue(token)
+
+        # Simulate browser blocking third-party cookies across domains on refresh
+        cookieless_client = Client()
+        me_res = cookieless_client.get('/api/auth/me/', HTTP_AUTHORIZATION=f'Bearer {token}')
+        self.assertEqual(me_res.status_code, 200)
+        self.assertTrue(me_res.json()['authenticated'])
+        self.assertEqual(me_res.json()['user']['username'], 'test_scientist')
+        self.assertEqual(
+            cookieless_client.get('/api/research-resources/', HTTP_AUTHORIZATION=f'Bearer {token}').status_code,
+            200,
+        )
+        # Normal user token still blocked from admin endpoints
+        self.assertEqual(
+            cookieless_client.get('/api/admin-panel/overview/', HTTP_AUTHORIZATION=f'Bearer {token}').status_code,
+            403,
+        )
+
+        # Invalid/tampered token gracefully fails auth without crashing public endpoints
+        bad_me = cookieless_client.get('/api/auth/me/', HTTP_AUTHORIZATION='Bearer invalid.tampered')
+        self.assertEqual(bad_me.status_code, 200)
+        self.assertFalse(bad_me.json()['authenticated'])
+        self.assertEqual(
+            cookieless_client.get('/api/research-resources/', HTTP_AUTHORIZATION='Bearer invalid.tampered').status_code,
+            403,
+        )

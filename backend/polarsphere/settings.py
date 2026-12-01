@@ -1,6 +1,7 @@
 import os
 import sys
 from pathlib import Path
+from urllib.parse import urlparse
 import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
@@ -12,6 +13,26 @@ FRONTEND_DIST_DIR = BASE_DIR.parent / 'frontend' / 'dist'
 # Load environment variables from backend/.env
 load_dotenv(BASE_DIR / '.env')
 
+
+def _normalize_host(value):
+    v = (value or '').strip()
+    if not v:
+        return ''
+    if '://' in v:
+        v = urlparse(v).hostname or v
+    return v.split('/')[0].split(':')[0].strip()
+
+
+def _normalize_origin(value):
+    v = (value or '').strip().rstrip('/')
+    if not v:
+        return ''
+    if '://' not in v:
+        v = f'https://{v}'
+    parsed = urlparse(v)
+    return f'{parsed.scheme}://{parsed.netloc}' if parsed.netloc else ''
+
+
 # Core environment & security settings
 DEBUG = os.getenv('DEBUG', 'True') == 'True'
 ENVIRONMENT = os.getenv('DJANGO_ENV', 'development' if DEBUG else 'production').strip().lower()
@@ -22,11 +43,19 @@ SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-polarsphere-dev-key-change
 if IS_PRODUCTION and SECRET_KEY.startswith('django-insecure-'):
     raise ImproperlyConfigured('SECRET_KEY must be set to a strong production value when running in production.')
 
-ALLOWED_HOSTS = [
-    h.strip()
-    for h in os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
-    if h.strip()
-] + (['testserver'] if (DEBUG or IS_TESTING) else [])
+FRONTEND_URL = _normalize_origin(os.getenv('FRONTEND_URL', ''))
+BACKEND_URL = _normalize_origin(os.getenv('BACKEND_URL', ''))
+RENDER_EXTERNAL_HOSTNAME = (os.getenv('RENDER_EXTERNAL_HOSTNAME') or '').strip()
+IS_RENDER = bool(os.getenv('RENDER') or RENDER_EXTERNAL_HOSTNAME)
+
+_raw_hosts = os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
+ALLOWED_HOSTS = list(dict.fromkeys(
+    [h for h in (_normalize_host(x) for x in _raw_hosts) if h]
+    + ([_normalize_host(BACKEND_URL)] if BACKEND_URL else [])
+    + ([RENDER_EXTERNAL_HOSTNAME] if RENDER_EXTERNAL_HOSTNAME else [])
+    + (['.onrender.com'] if IS_RENDER else [])
+    + (['testserver'] if (DEBUG or IS_TESTING) else [])
+))
 
 # Application definition
 INSTALLED_APPS = [
@@ -177,20 +206,28 @@ MEDIA_URL = os.getenv('MEDIA_URL', '/media/')
 MEDIA_ROOT = Path(os.getenv('MEDIA_ROOT', str(BASE_DIR / 'media')))
 
 # CORS & CSRF Configuration (Explicit Origins Only — never Allow-All in production)
-_DEFAULT_ORIGINS = 'http://localhost:5173,http://127.0.0.1:5173,http://localhost:8000,http://127.0.0.1:8000'
-CORS_ALLOWED_ORIGINS = [
-    o.strip()
-    for o in os.getenv('CORS_ALLOWED_ORIGINS', _DEFAULT_ORIGINS).split(',')
-    if o.strip()
+_DEFAULT_ORIGINS = 'http://localhost:5173,http://127.0.0.1:5173,http://localhost:8000,http://127.0.0.1:8000,https://polar-sphere.vercel.app'
+_extra_frontend_origins = [
+    o for o in (_normalize_origin(x) for x in os.getenv('FRONTEND_URLS', '').split(',')) if o
 ]
+if FRONTEND_URL:
+    _extra_frontend_origins.append(FRONTEND_URL)
+
+_cors_raw = os.getenv('CORS_ALLOWED_ORIGINS', _DEFAULT_ORIGINS).split(',')
+CORS_ALLOWED_ORIGINS = list(dict.fromkeys(
+    [o for o in (_normalize_origin(x) for x in _cors_raw) if o]
+    + _extra_frontend_origins
+))
 CORS_ALLOW_ALL_ORIGINS = False
 CORS_ALLOW_CREDENTIALS = True
 
-CSRF_TRUSTED_ORIGINS = [
-    o.strip()
-    for o in os.getenv('CSRF_TRUSTED_ORIGINS', _DEFAULT_ORIGINS).split(',')
-    if o.strip()
-]
+_csrf_raw = os.getenv('CSRF_TRUSTED_ORIGINS', _DEFAULT_ORIGINS).split(',')
+CSRF_TRUSTED_ORIGINS = list(dict.fromkeys(
+    [o for o in (_normalize_origin(x) for x in _csrf_raw) if o]
+    + _extra_frontend_origins
+    + ([BACKEND_URL] if BACKEND_URL else [])
+    + ([f'https://{RENDER_EXTERNAL_HOSTNAME}'] if RENDER_EXTERNAL_HOSTNAME else [])
+))
 
 # Session & CSRF Cookie Settings
 SESSION_COOKIE_HTTPONLY = True
@@ -198,15 +235,17 @@ SESSION_COOKIE_AGE = 1209600  # 2 weeks
 CSRF_COOKIE_HTTPONLY = False
 CSRF_COOKIE_AGE = 31449600
 
-if DEBUG:
+_USE_HTTPS_COOKIES = IS_PRODUCTION or IS_RENDER
+
+if not _USE_HTTPS_COOKIES:
     SESSION_COOKIE_SECURE = False
     CSRF_COOKIE_SECURE = False
     SESSION_COOKIE_SAMESITE = 'Lax'
     CSRF_COOKIE_SAMESITE = 'Lax'
 else:
-    # Cross-origin HTTPS cookies (e.g. Vercel frontend -> Render/Railway backend)
+    # Cross-origin HTTPS cookies (e.g. Vercel frontend -> Render backend)
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
-    SECURE_SSL_REDIRECT = os.getenv('SECURE_SSL_REDIRECT', 'True') == 'True'
+    SECURE_SSL_REDIRECT = os.getenv('SECURE_SSL_REDIRECT', 'False') == 'True'
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SESSION_COOKIE_SAMESITE = os.getenv('COOKIE_SAMESITE', 'None')
@@ -221,6 +260,7 @@ REST_FRAMEWORK = {
         'rest_framework.permissions.IsAuthenticatedOrReadOnly',
     ],
     'DEFAULT_AUTHENTICATION_CLASSES': [
+        'accounts.authentication.SignedSessionTokenAuthentication',
         'rest_framework.authentication.SessionAuthentication',
     ],
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',

@@ -10,11 +10,18 @@ import EarthMissionGlobe from '../components/EarthMissionGlobe';
 export default function AdminDashboard() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     api.get('/admin-panel/overview/')
       .then(res => setData(res.data))
-      .catch(() => {})
+      .catch((err) => {
+        setError(
+          err.response?.data?.detail ||
+          err.response?.data?.error ||
+          'Could not load dashboard metrics from backend.'
+        );
+      })
       .finally(() => setLoading(false));
   }, []);
 
@@ -23,8 +30,8 @@ export default function AdminDashboard() {
   const activities = data?.recent_activities || [];
 
   const cards = [
-    { label: 'Total Registered Users', value: stats.total_users, sub: `${stats.active_users ?? 0} active accounts`, icon: Users, to: '/admin/users', accent: 'text-sky-400' },
-    { label: 'Active Users', value: stats.active_users, sub: 'Cleared for platform access', icon: UserCheck, to: '/admin/users', accent: 'text-emerald-400' },
+    { label: 'Total Registered Users', value: stats.total_users, sub: `${stats.active_users ?? 0} active · ${stats.logged_in_total ?? 0} ever logged in`, icon: Users, to: '/admin/users', accent: 'text-sky-400' },
+    { label: 'Logged-In Users (24h)', value: stats.logged_in_24h, sub: `${stats.active_sessions ?? 0} active sessions`, icon: UserCheck, to: '/admin/analytics', accent: 'text-emerald-400' },
     { label: 'Total Research Papers', value: stats.total_papers, sub: `${stats.draft_papers ?? 0} drafts · ${stats.archived_papers ?? 0} archived`, icon: BookOpen, to: '/admin/research', accent: 'text-cyan-400' },
     { label: 'Published Research', value: stats.published_papers, sub: 'Live on public hub', icon: FileCheck, to: '/admin/research', accent: 'text-teal-400' },
     { label: 'Total Communities', value: stats.total_communities, sub: `${stats.published_communities ?? 0} published spaces`, icon: Globe, to: '/admin/communities', accent: 'text-indigo-400' },
@@ -60,6 +67,12 @@ export default function AdminDashboard() {
       </div>
 
       {/* 3D Interactive Earth & Satellites Centerpiece */}
+      {error && (
+        <div className="p-4 rounded-xl bg-red-500/15 border border-red-500/30 text-xs text-red-200 flex items-center gap-2">
+          <AlertTriangle size={16} className="shrink-0 text-red-400" />
+          <span>{error}</span>
+        </div>
+      )}
       <EarthMissionGlobe stations={stations} />
 
       {/* Live Database Telemetry Cards */}
