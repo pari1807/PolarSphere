@@ -46,6 +46,7 @@ urlpatterns = [
     path('api/auth/logout/', accounts_api.api_logout, name='api_logout'),
     path('api/auth/me/', accounts_api.api_me, name='api_me'),
     path('api/auth/profile/', accounts_api.api_update_profile, name='api_update_profile'),
+    path('api/auth/dashboard/', accounts_api.api_user_dashboard, name='api_user_dashboard'),
 
     # Research
     path('api/research/categories/', research_api.api_categories, name='api_categories'),

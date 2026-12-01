@@ -57,3 +57,98 @@ def api_update_profile(request):
     serializer.is_valid(raise_exception=True)
     serializer.save()
     return Response({'user': serializer.data, 'message': 'Profile updated.'})
+
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def api_user_dashboard(request):
+    """Returns live database-backed activity and latest published updates for the user dashboard."""
+    from research.models import Bookmark, Paper
+    from events.models import Registration, Event
+    from community.models import Community, CommunityMembership
+    from core.models import NewsItem
+
+    user = request.user
+    bookmarks = [
+        {
+            'id': b.id,
+            'paper_id': b.paper.id,
+            'title': b.paper.title,
+            'category': b.paper.category.name,
+            'year': b.paper.year,
+        }
+        for b in Bookmark.objects.filter(user=user).select_related('paper', 'paper__category').order_by('-created_at')[:6]
+    ]
+    registrations = [
+        {
+            'id': r.id,
+            'event_id': r.event.id,
+            'title': r.event.title,
+            'start_time': r.event.start_time,
+            'venue': r.event.venue,
+            'status': r.event.status,
+            'meeting_url': r.event.meeting_url,
+        }
+        for r in Registration.objects.filter(user=user).select_related('event').order_by('-registered_at')[:6]
+    ]
+    memberships = [
+        {
+            'id': m.id,
+            'community_id': m.community.id,
+            'name': m.community.name,
+            'category': m.community.category,
+            'role': m.role,
+            'status': m.status,
+        }
+        for m in CommunityMembership.objects.filter(user=user).select_related('community').order_by('-joined_at')[:6]
+    ]
+    latest_events = [
+        {
+            'id': e.id,
+            'title': e.title,
+            'start_time': e.start_time,
+            'venue': e.venue,
+            'type_display': e.get_event_type_display(),
+            'status': e.status,
+        }
+        for e in Event.objects.filter(is_published=True).exclude(status='draft').order_by('-created_at')[:4]
+    ]
+    latest_communities = [
+        {
+            'id': c.id,
+            'name': c.name,
+            'category': c.category,
+            'members_count': c.memberships.filter(status='approved').count(),
+        }
+        for c in Community.objects.filter(is_published=True).order_by('-created_at')[:4]
+    ]
+    latest_papers = [
+        {
+            'id': p.id,
+            'title': p.title,
+            'category': p.category.name,
+            'year': p.year,
+        }
+        for p in Paper.objects.filter(status='published').select_related('category').order_by('-created_at')[:4]
+    ]
+    latest_news = [
+        {
+            'id': n.id,
+            'title': n.title,
+            'summary': n.summary,
+            'is_announcement': n.is_announcement,
+            'published_date': n.published_date,
+        }
+        for n in NewsItem.objects.filter(is_published=True).order_by('-published_date', '-id')[:4]
+    ]
+
+    return Response({
+        'user': UserProfileSerializer(user).data,
+        'bookmarks': bookmarks,
+        'registrations': registrations,
+        'memberships': memberships,
+        'latest_events': latest_events,
+        'latest_communities': latest_communities,
+        'latest_papers': latest_papers,
+        'latest_news': latest_news,
+    })

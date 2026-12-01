@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import {
-  Globe, BookOpen, BarChart3, Map, Calendar,
+  Globe2, BookOpen, BarChart3, Map, Calendar,
   Users, Image, GraduationCap, User, LogOut,
-  Menu, X, ChevronDown,
+  Menu, X, ChevronDown, ShieldCheck
 } from 'lucide-react';
 
 const NAV_ITEMS = [
@@ -20,32 +20,28 @@ const NAV_ITEMS = [
 export default function Navbar() {
   const { user, logout } = useAuth();
   const location = useLocation();
-  const [scrolled, setScrolled] = useState(false);
+  const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
-  const isHome = location.pathname === '/';
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 32);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
 
   useEffect(() => { setMobileOpen(false); }, [location]);
 
-  const bgClass = isHome && !scrolled
-    ? 'bg-transparent'
-    : 'bg-[var(--color-primary)] shadow-[0_2px_8px_rgba(0,0,0,0.15)]';
+  const handleLogout = async () => {
+    await logout();
+    setUserMenuOpen(false);
+    navigate('/');
+  };
 
   return (
-    <header
-      className={`sticky top-0 z-50 transition-colors duration-300 ${bgClass}`}
-    >
+    <header className="sticky top-0 z-50 bg-[#0B1C2D]/95 backdrop-blur-md border-b border-white/10">
       <nav className="max-w-7xl mx-auto flex items-center justify-between h-16 px-6">
         {/* Logo */}
-        <Link to="/" className="flex items-center gap-2 text-white font-semibold text-lg no-underline">
-          <Globe size={24} className="text-[var(--color-accent)]" />
-          <span>PolarSphere</span>
+        <Link to="/" className="flex items-center gap-2.5 text-white font-bold text-lg no-underline">
+          <Globe2 size={24} className="text-cyan-400" />
+          <div className="leading-none">
+            <span>PolarSphere</span>
+            <span className="block text-[9px] font-mono text-cyan-400 tracking-widest mt-0.5">CRYOSPHERE PORTAL</span>
+          </div>
         </Link>
 
         {/* Desktop nav */}
@@ -56,13 +52,13 @@ export default function Navbar() {
               <Link
                 key={to}
                 to={to}
-                className={`flex items-center gap-1.5 px-3 py-2 rounded-[var(--radius-md)] text-sm font-medium no-underline transition-colors duration-150 ${
+                className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium no-underline transition-colors duration-150 ${
                   active
-                    ? 'bg-white/15 text-white'
-                    : 'text-white/75 hover:text-white hover:bg-white/10'
+                    ? 'bg-[#168C91] text-white shadow-sm'
+                    : 'text-slate-300 hover:text-white hover:bg-white/5'
                 }`}
               >
-                <Icon size={16} />
+                <Icon size={15} />
                 {label}
               </Link>
             );
@@ -75,41 +71,41 @@ export default function Navbar() {
             <div className="relative">
               <button
                 onClick={() => setUserMenuOpen(!userMenuOpen)}
-                className="flex items-center gap-2 text-white/85 hover:text-white text-sm cursor-pointer bg-transparent border-none"
+                className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-slate-100 text-xs font-mono cursor-pointer"
               >
-                <User size={18} />
+                <User size={15} className="text-cyan-400" />
                 <span>{user.username}</span>
-                <ChevronDown size={14} />
+                <ChevronDown size={13} />
               </button>
               {userMenuOpen && (
-                <div className="absolute right-0 top-full mt-2 w-52 bg-[var(--color-surface)] rounded-[var(--radius-lg)] shadow-[var(--shadow-lg)] border border-[var(--color-border)] py-1 z-50">
+                <div className="absolute right-0 top-full mt-2 w-56 bg-[#0B1C2D] rounded-xl shadow-2xl border border-white/15 py-1.5 z-50">
                   {(user.is_staff || user.is_superuser) && (
                     <Link
                       to="/admin/dashboard"
                       onClick={() => setUserMenuOpen(false)}
-                      className="block px-4 py-2.5 text-sm font-semibold text-[#168C91] hover:bg-[var(--color-muted)] no-underline border-b border-[var(--color-border)]"
+                      className="flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-cyan-300 hover:bg-white/5 no-underline border-b border-white/10"
                     >
-                      Admin Control Center
+                      <ShieldCheck size={14} /> Admin Mission Control
                     </Link>
                   )}
                   <Link
                     to="/dashboard"
                     onClick={() => setUserMenuOpen(false)}
-                    className="block px-4 py-2.5 text-sm text-[var(--color-foreground)] hover:bg-[var(--color-muted)] no-underline"
+                    className="block px-4 py-2.5 text-sm text-slate-200 hover:bg-white/5 no-underline"
                   >
-                    Dashboard
+                    User Dashboard
                   </Link>
                   <Link
                     to="/profile"
                     onClick={() => setUserMenuOpen(false)}
-                    className="block px-4 py-2.5 text-sm text-[var(--color-foreground)] hover:bg-[var(--color-muted)] no-underline"
+                    className="block px-4 py-2.5 text-sm text-slate-200 hover:bg-white/5 no-underline"
                   >
-                    Profile
+                    Profile Settings
                   </Link>
-                  <hr className="my-1 border-[var(--color-border)]" />
+                  <hr className="my-1 border-white/10" />
                   <button
-                    onClick={() => { logout(); setUserMenuOpen(false); }}
-                    className="w-full text-left px-4 py-2.5 text-sm text-[var(--color-destructive)] hover:bg-[var(--color-muted)] bg-transparent border-none cursor-pointer flex items-center gap-2"
+                    onClick={handleLogout}
+                    className="w-full text-left px-4 py-2.5 text-sm text-rose-400 hover:bg-white/5 bg-transparent border-none cursor-pointer flex items-center gap-2"
                   >
                     <LogOut size={14} />
                     Sign out
@@ -121,13 +117,13 @@ export default function Navbar() {
             <>
               <Link
                 to="/login"
-                className="text-white/85 hover:text-white text-sm font-medium no-underline px-3 py-2"
+                className="text-slate-300 hover:text-white text-sm font-medium no-underline px-3 py-2"
               >
                 Sign in
               </Link>
               <Link
                 to="/register"
-                className="bg-[var(--color-secondary)] hover:bg-[#14797E] text-white text-sm font-medium px-4 py-2 rounded-[var(--radius-md)] no-underline transition-colors duration-200"
+                className="bg-[#168C91] hover:bg-[#14797E] text-white text-sm font-semibold px-4 py-2 rounded-lg no-underline transition-colors duration-200"
               >
                 Get started
               </Link>
@@ -147,12 +143,12 @@ export default function Navbar() {
 
       {/* Mobile menu */}
       {mobileOpen && (
-        <div className="lg:hidden bg-[var(--color-primary)] border-t border-white/10 px-6 py-4 space-y-1">
+        <div className="lg:hidden bg-[#0B1C2D] border-t border-white/10 px-6 py-4 space-y-1">
           {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
             <Link
               key={to}
               to={to}
-              className="flex items-center gap-3 px-3 py-2.5 rounded-[var(--radius-md)] text-white/80 hover:text-white hover:bg-white/10 text-sm no-underline"
+              className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/5 text-sm no-underline"
             >
               <Icon size={18} />
               {label}
@@ -161,13 +157,16 @@ export default function Navbar() {
           <hr className="border-white/10 my-2" />
           {user ? (
             <>
-              <Link to="/dashboard" className="block px-3 py-2.5 text-white/80 text-sm no-underline hover:text-white">Dashboard</Link>
-              <button onClick={logout} className="w-full text-left px-3 py-2.5 text-red-300 text-sm bg-transparent border-none cursor-pointer">Sign out</button>
+              {(user.is_staff || user.is_superuser) && (
+                <Link to="/admin/dashboard" className="block px-3 py-2.5 text-cyan-300 font-semibold text-sm no-underline">Admin Mission Control</Link>
+              )}
+              <Link to="/dashboard" className="block px-3 py-2.5 text-slate-200 text-sm no-underline">Dashboard</Link>
+              <button onClick={handleLogout} className="w-full text-left px-3 py-2.5 text-rose-400 text-sm bg-transparent border-none cursor-pointer">Sign out</button>
             </>
           ) : (
             <>
-              <Link to="/login" className="block px-3 py-2.5 text-white/80 text-sm no-underline hover:text-white">Sign in</Link>
-              <Link to="/register" className="block px-3 py-2.5 bg-[var(--color-secondary)] text-white text-sm text-center rounded-[var(--radius-md)] no-underline mt-2">Get started</Link>
+              <Link to="/login" className="block px-3 py-2.5 text-slate-200 text-sm no-underline">Sign in</Link>
+              <Link to="/register" className="block px-3 py-2.5 bg-[#168C91] text-white text-sm text-center rounded-lg no-underline mt-2">Get started</Link>
             </>
           )}
         </div>

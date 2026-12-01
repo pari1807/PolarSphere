@@ -1,81 +1,69 @@
 import { Link } from 'react-router-dom';
-import { Globe, Mail } from 'lucide-react';
+import { Globe2, Mail } from 'lucide-react';
 
 export default function Footer() {
   return (
-    <footer className="bg-[var(--color-primary)] text-white/70 mt-auto">
+    <footer className="bg-[#0B1C2D] border-t border-white/10 text-slate-400 mt-auto">
       <div className="max-w-7xl mx-auto px-6 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
-          {/* Brand */}
           <div className="md:col-span-1">
             <div className="flex items-center gap-2 mb-3">
-              <Globe size={20} className="text-[var(--color-accent)]" />
-              <span className="text-white font-semibold">PolarSphere</span>
+              <Globe2 size={20} className="text-cyan-400" />
+              <span className="text-white font-bold">PolarSphere</span>
             </div>
-            <p className="text-sm leading-relaxed">
+            <p className="text-xs leading-relaxed text-slate-400">
               Integrated Polar Science Outreach, Knowledge Repository
-              and Media Dissemination Portal.
+              and Cryosphere Telemetry Platform.
             </p>
           </div>
 
-          {/* Explore */}
           <div>
-            <h4 className="text-white font-medium text-sm mb-3">Explore</h4>
+            <h4 className="text-white font-semibold text-xs uppercase tracking-wider mb-3">Explore</h4>
             <div className="space-y-2">
               {[
-                ['/research', 'Research hub'],
-                ['/climate', 'Climate dashboard'],
-                ['/observatory', 'Polar observatory'],
-                ['/learning', 'Learning center'],
+                ['/research', 'Research Hub'],
+                ['/climate', 'Climate Dashboard'],
+                ['/observatory', 'Polar Observatory'],
+                ['/learning', 'Learning Academy'],
               ].map(([to, label]) => (
-                <Link key={to} to={to} className="block text-sm text-white/60 hover:text-white no-underline transition-colors duration-150">
+                <Link key={to} to={to} className="block text-xs text-slate-400 hover:text-cyan-300 no-underline transition-colors">
                   {label}
                 </Link>
               ))}
             </div>
           </div>
 
-          {/* Community */}
           <div>
-            <h4 className="text-white font-medium text-sm mb-3">Connect</h4>
+            <h4 className="text-white font-semibold text-xs uppercase tracking-wider mb-3">Connect</h4>
             <div className="space-y-2">
               {[
-                ['/events', 'Events'],
-                ['/community', 'Community forum'],
-                ['/media', 'Media center'],
+                ['/events', 'Events & Briefings'],
+                ['/community', 'Communities & Forum'],
+                ['/media', 'Media & Bulletins'],
+                ['/admin/login', 'Mission Control (Admin)'],
               ].map(([to, label]) => (
-                <Link key={to} to={to} className="block text-sm text-white/60 hover:text-white no-underline transition-colors duration-150">
+                <Link key={to} to={to} className="block text-xs text-slate-400 hover:text-cyan-300 no-underline transition-colors">
                   {label}
                 </Link>
               ))}
             </div>
           </div>
 
-          {/* Newsletter */}
           <div>
-            <h4 className="text-white font-medium text-sm mb-3">Stay updated</h4>
-            <p className="text-sm mb-3">Monthly digest of polar science developments.</p>
-            <div className="flex gap-2">
-              <input
-                type="email"
-                placeholder="your@email.com"
-                className="flex-1 px-3 py-2 rounded-[var(--radius-md)] bg-white/10 border border-white/15 text-white text-sm placeholder:text-white/40 focus:outline-none focus:border-[var(--color-secondary)]"
-              />
-              <button className="px-3 py-2 bg-[var(--color-secondary)] hover:bg-[#14797E] text-white rounded-[var(--radius-md)] cursor-pointer border-none transition-colors duration-200">
-                <Mail size={16} />
-              </button>
+            <h4 className="text-white font-semibold text-xs uppercase tracking-wider mb-3">Data Provenance</h4>
+            <p className="text-xs text-slate-400 leading-relaxed mb-3">
+              Telemetry & observations integrated from NASA Earthdata CMR, NASA GISS GISTEMP v4, Copernicus CDS, NOAA, and NSIDC.
+            </p>
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-mono text-emerald-400">
+              <span className="w-2 h-2 rounded-full bg-emerald-400" />
+              66.5°N — 90°S · Operational
             </div>
           </div>
         </div>
 
-        {/* Latitude line divider */}
-        <div className="border-t border-white/10 pt-6 flex flex-col md:flex-row justify-between items-center gap-3">
-          <p className="text-xs text-white/40">
-            &copy; {new Date().getFullYear()} PolarSphere. Data sourced from NASA, NOAA, NSIDC, Copernicus.
-          </p>
-          <p className="text-xs text-white/40 font-mono">
-            66.5°N — 90°S
-          </p>
+        <div className="border-t border-white/10 pt-6 flex flex-col md:flex-row justify-between items-center gap-3 text-xs text-slate-500">
+          <p>&copy; {new Date().getFullYear()} PolarSphere Scientific Consortium.</p>
+          <p className="font-mono text-cyan-400/70">POLARSPHERE MISSION INTERFACE v2.0</p>
         </div>
       </div>
     </footer>

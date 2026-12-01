@@ -67,12 +67,28 @@ def api_thread_detail(request, thread_id):
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def api_create_thread(request):
-    data = request.data.copy()
-    data['author'] = request.user.id
-    serializer = ThreadListSerializer(data=data)
-    serializer.is_valid(raise_exception=True)
-    serializer.save(author=request.user)
-    return Response(serializer.data, status=drf_status.HTTP_201_CREATED)
+    from django.utils.text import slugify
+    title = (request.data.get('title') or '').strip()
+    content = (request.data.get('content') or '').strip()
+    category = request.data.get('category', 'General Science')
+    community_id = request.data.get('community')
+    if not title or not content:
+        return Response({'error': 'Title and content are required.'}, status=400)
+    base = slugify(title)[:240] or 'thread'
+    slug = base
+    idx = 1
+    while Thread.objects.filter(slug=slug).exists():
+        slug = f"{base}-{idx}"
+        idx += 1
+    thread = Thread.objects.create(
+        title=title,
+        slug=slug,
+        author=request.user,
+        category=category,
+        content=content,
+        community_id=community_id or None,
+    )
+    return Response(ThreadListSerializer(thread).data, status=drf_status.HTTP_201_CREATED)
 
 
 @api_view(['POST'])

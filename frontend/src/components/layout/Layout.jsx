@@ -1,17 +1,15 @@
-import { Outlet, useLocation } from 'react-router-dom';
+import { Outlet } from 'react-router-dom';
 import Navbar from './Navbar';
 import Footer from './Footer';
 
 export default function Layout() {
-  const location = useLocation();
-  const immersiveMap = location.pathname === '/observatory';
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--color-background)]">
+    <div className="min-h-screen flex flex-col bg-[#07131F] text-slate-100">
       <Navbar />
-      <main className={`flex-1 ${immersiveMap ? 'map-page-main' : ''}`}>
+      <main className="flex-1">
         <Outlet />
       </main>
-      {!immersiveMap && <Footer />}
+      <Footer />
     </div>
   );
 }

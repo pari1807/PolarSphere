@@ -1,20 +1,15 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
-import {
-  MapPin, Compass, Thermometer, Wind, Search, Layers,
-  Globe2, Shield, Eye, ArrowUpRight, Filter, RefreshCw
-} from 'lucide-react';
+import { Compass, Search, Layers } from 'lucide-react';
 import api from '../api/client';
 
-// Custom SVG Icons for Leaflet markers
-const createStationIcon = (type, isActive) => {
-  const color = type === 'weather' ? '#F0B429' : '#168C91';
-  const pulseClass = isActive ? 'animate-pulse' : '';
+const createStationIcon = (type) => {
+  const color = type === 'weather' ? '#F0B429' : '#38BDF8';
   const svg = `
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="28" height="28">
-      <circle cx="12" cy="12" r="10" fill="${color}" fill-opacity="0.25" stroke="${color}" stroke-width="2"/>
+      <circle cx="12" cy="12" r="10" fill="${color}" fill-opacity="0.28" stroke="${color}" stroke-width="2"/>
       <circle cx="12" cy="12" r="5" fill="${color}"/>
     </svg>
   `;
@@ -27,7 +22,6 @@ const createStationIcon = (type, isActive) => {
   });
 };
 
-// Helper component to smoothly pan/zoom map
 function MapController({ center, zoom }) {
   const map = useMap();
   useEffect(() => {
@@ -41,175 +35,136 @@ function MapController({ center, zoom }) {
 export default function Observatory() {
   const [stations, setStations] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [hemisphereFilter, setHemisphereFilter] = useState('all');
   const [typeFilter, setTypeFilter] = useState('all');
   const [selectedStation, setSelectedStation] = useState(null);
-  const [basemap, setBasemap] = useState('ocean'); // 'ocean', 'dark', 'imagery'
+  const [basemap, setBasemap] = useState('dark');
   const [mapTarget, setMapTarget] = useState({ center: [20, 0], zoom: 2 });
 
-  // Reliable Esri tile sources — 100% free, no API keys, zero 403 blocks
   const basemapLayers = {
-    ocean: {
-      url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/{z}/{y}/{x}',
-      refUrl: 'https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Reference/MapServer/tile/{z}/{y}/{x}',
-      attribution: 'Tiles &copy; Esri &mdash; Sources: GEBCO, NOAA, CHS, OSU, UNH, CSUMB, National Geographic, DeLorme, NAVTEQ, and Esri',
-      label: 'Ocean Bathymetry'
-    },
     dark: {
       url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
       refUrl: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
-      attribution: 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ',
-      label: 'Polar Dark Canvas'
+      attribution: 'Tiles &copy; Esri',
+    },
+    ocean: {
+      url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/{z}/{y}/{x}',
+      refUrl: 'https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Reference/MapServer/tile/{z}/{y}/{x}',
+      attribution: 'Tiles &copy; Esri, GEBCO, NOAA',
     },
     imagery: {
       url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
       refUrl: null,
-      attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community',
-      label: 'Satellite Imagery'
-    }
+      attribution: 'Tiles &copy; Esri',
+    },
   };
 
   useEffect(() => {
     setLoading(true);
-    setLoadError('');
     let url = '/observatory/stations/';
-    if (hemisphereFilter !== 'all') {
-      url += `?hemisphere=${hemisphereFilter}`;
-    }
+    if (hemisphereFilter !== 'all') url += `?hemisphere=${hemisphereFilter}`;
     api.get(url)
-      .then(res => {
-        const payload = res.data?.features
-          ? res.data.features.map((feature, index) => ({ id: feature.id ?? index, ...feature.properties, latitude: feature.geometry?.coordinates?.[1], longitude: feature.geometry?.coordinates?.[0] }))
-          : (Array.isArray(res.data) ? res.data : res.data?.results ?? []);
-        setStations(payload.filter(s => Number.isFinite(Number(s.latitude)) && Number.isFinite(Number(s.longitude))));
-      })
-      .catch(() => { setStations([]); setLoadError('Station locations could not be loaded. Check your connection and try again.'); })
+      .then(res => setStations(res.data))
+      .catch(() => {})
       .finally(() => setLoading(false));
   }, [hemisphereFilter]);
 
   const filteredStations = stations.filter(s => {
-    const matchesSearch = s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          s.operator_country.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          s.scientific_focus.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesSearch =
+      s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      s.operator_country.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      s.scientific_focus.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesType = typeFilter === 'all' || s.station_type === typeFilter;
-    return Number.isFinite(Number(s.latitude)) && Number.isFinite(Number(s.longitude)) && matchesSearch && matchesType;
+    return matchesSearch && matchesType;
   });
 
-  const jumpToArctic = () => {
-    setHemisphereFilter('arctic');
-    setMapTarget({ center: [78.9, 11.9], zoom: 4 }); // Svalbard focus
-  };
-
-  const jumpToAntarctic = () => {
-    setHemisphereFilter('antarctic');
-    setMapTarget({ center: [-75.0, 0.0], zoom: 3 }); // Antarctic continent
-  };
-
-  const resetGlobal = () => {
-    setHemisphereFilter('all');
-    setMapTarget({ center: [20, 0], zoom: 2 });
-  };
-
   return (
-    <div className="polar-map-shell relative w-full flex flex-col md:flex-row overflow-hidden bg-[#102A43]">
-      {/* Sidebar Controls */}
-      <div className="polar-map-sidebar w-full md:w-80 bg-white z-20 shadow-xl flex flex-col border-r border-[#D9E2EC]">
-        {/* Header */}
-        <div className="p-4 border-b border-[#D9E2EC] bg-[#F5F8FA]">
+    <div className="relative w-full h-[calc(100vh-64px)] flex flex-col md:flex-row overflow-hidden bg-[#07131F]">
+      {/* Dark Mission Control Sidebar */}
+      <div className="w-full md:w-96 bg-[#0B1C2D] z-20 shadow-2xl flex flex-col h-1/2 md:h-full border-r border-white/10">
+        <div className="p-4 border-b border-white/10 bg-[#07131F]/60">
           <div className="flex items-center justify-between mb-1">
             <div className="flex items-center gap-2">
-              <Compass className="text-[#168C91]" size={20} />
-              <h1 className="text-base font-bold text-[#102A43]">Polar Observatory</h1>
+              <Compass className="text-cyan-400" size={20} />
+              <h1 className="text-base font-bold text-white">Polar Observatory</h1>
             </div>
-            <span className="px-2 py-0.5 rounded-full text-[11px] font-mono bg-[#168C91]/10 text-[#168C91] font-semibold">
+            <span className="px-2 py-0.5 rounded-full text-[11px] font-mono bg-cyan-500/15 text-cyan-300 font-semibold">
               {filteredStations.length} Active
             </span>
           </div>
-          <p className="text-xs text-[#627D98]">Explore polar research locations</p>
+          <p className="text-xs text-slate-400">Real-time spatial geodata & field scientific stations</p>
 
-          {/* Quick Pole Jumps */}
           <div className="grid grid-cols-3 gap-1.5 mt-3">
             <button
-              onClick={jumpToArctic}
-              className={`py-1.5 px-2 rounded-md text-xs font-semibold transition-colors cursor-pointer text-center ${
-                hemisphereFilter === 'arctic'
-                  ? 'bg-[#168C91] text-white'
-                  : 'bg-white border border-[#D9E2EC] text-[#243B53] hover:bg-slate-100'
+              onClick={() => { setHemisphereFilter('arctic'); setMapTarget({ center: [78.9, 11.9], zoom: 4 }); }}
+              className={`py-1.5 px-2 rounded-md text-xs font-semibold cursor-pointer ${
+                hemisphereFilter === 'arctic' ? 'bg-[#168C91] text-white' : 'bg-[#07131F] border border-white/10 text-slate-300 hover:text-white'
               }`}
             >
-              Arctic (North)
+              Arctic
             </button>
             <button
-              onClick={jumpToAntarctic}
-              className={`py-1.5 px-2 rounded-md text-xs font-semibold transition-colors cursor-pointer text-center ${
-                hemisphereFilter === 'antarctic'
-                  ? 'bg-[#168C91] text-white'
-                  : 'bg-white border border-[#D9E2EC] text-[#243B53] hover:bg-slate-100'
+              onClick={() => { setHemisphereFilter('antarctic'); setMapTarget({ center: [-75.0, 0.0], zoom: 3 }); }}
+              className={`py-1.5 px-2 rounded-md text-xs font-semibold cursor-pointer ${
+                hemisphereFilter === 'antarctic' ? 'bg-[#168C91] text-white' : 'bg-[#07131F] border border-white/10 text-slate-300 hover:text-white'
               }`}
             >
-              Antarctic (South)
+              Antarctic
             </button>
             <button
-              onClick={resetGlobal}
-              className="py-1.5 px-2 rounded-md text-xs font-semibold bg-white border border-[#D9E2EC] text-[#243B53] hover:bg-slate-100 cursor-pointer text-center"
+              onClick={() => { setHemisphereFilter('all'); setMapTarget({ center: [20, 0], zoom: 2 }); }}
+              className="py-1.5 px-2 rounded-md text-xs font-semibold bg-[#07131F] border border-white/10 text-slate-300 hover:text-white cursor-pointer"
             >
-              Global View
+              Global
             </button>
           </div>
         </div>
 
-        {/* Filter & Search Bar */}
-        <div className="p-3 border-b border-[#D9E2EC] space-y-2 bg-white">
+        <div className="p-3 border-b border-white/10 space-y-2">
           <div className="relative">
-            <Search size={14} className="absolute left-2.5 top-2.5 text-[#627D98]" />
+            <Search size={14} className="absolute left-2.5 top-2.5 text-slate-400" />
             <input
               type="text"
               placeholder="Search station, nation, focus..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-8 pr-3 py-1.5 text-xs border border-[#D9E2EC] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#168C91]"
+              className="w-full pl-8 pr-3 py-1.5 text-xs bg-[#07131F] border border-white/15 rounded-lg text-white focus:outline-none focus:border-cyan-400"
             />
           </div>
 
           <div className="flex items-center justify-between gap-2">
-            <div className="flex-1 flex gap-1">
-              <select
-                value={typeFilter}
-                onChange={(e) => setTypeFilter(e.target.value)}
-                className="w-full px-2 py-1 text-xs border border-[#D9E2EC] rounded bg-white text-[#243B53]"
-              >
-                <option value="all">All Facility Types</option>
-                <option value="research">Permanent Stations</option>
-                <option value="weather">AWS & Weather Buoys</option>
-                <option value="camp">Seasonal Field Camps</option>
-              </select>
-            </div>
+            <select
+              value={typeFilter}
+              onChange={(e) => setTypeFilter(e.target.value)}
+              className="flex-1 px-2 py-1 text-xs bg-[#07131F] border border-white/15 rounded text-slate-200"
+            >
+              <option value="all">All Facility Types</option>
+              <option value="research">Permanent Stations</option>
+              <option value="weather">AWS & Weather Buoys</option>
+              <option value="camp">Seasonal Field Camps</option>
+            </select>
 
             <div className="flex items-center gap-1">
-              <Layers size={14} className="text-[#627D98]" />
+              <Layers size={14} className="text-slate-400" />
               <select
                 value={basemap}
                 onChange={(e) => setBasemap(e.target.value)}
-                className="px-2 py-1 text-xs border border-[#D9E2EC] rounded bg-white text-[#243B53]"
+                className="px-2 py-1 text-xs bg-[#07131F] border border-white/15 rounded text-slate-200"
               >
-                <option value="ocean">Ocean Map</option>
                 <option value="dark">Dark Canvas</option>
+                <option value="ocean">Ocean Map</option>
                 <option value="imagery">Satellite</option>
               </select>
             </div>
           </div>
         </div>
 
-        {/* Stations List */}
         <div className="flex-1 overflow-y-auto p-3 space-y-2">
           {loading ? (
-            <div className="text-center py-8 text-xs text-[#627D98]">Loading spatial coordinates...</div>
-          ) : loadError ? (
-            <div role="alert" className="text-center py-8 px-3 text-xs text-rose-700">{loadError}</div>
+            <div className="text-center py-8 text-xs text-slate-400">Loading spatial coordinates...</div>
           ) : filteredStations.length === 0 ? (
-            <div className="text-center py-8 text-xs text-[#627D98]">No stations found matching filters.</div>
+            <div className="text-center py-8 text-xs text-slate-400">No stations found matching filters.</div>
           ) : (
             filteredStations.map(station => (
               <div
@@ -220,21 +175,21 @@ export default function Observatory() {
                 }}
                 className={`p-3 rounded-lg border text-left cursor-pointer transition-all ${
                   selectedStation?.id === station.id
-                    ? 'border-[#168C91] bg-[#B9E6F2]/15 shadow-sm'
-                    : 'border-[#D9E2EC] hover:border-slate-300 hover:bg-slate-50'
+                    ? 'border-cyan-400/60 bg-cyan-500/10'
+                    : 'border-white/10 bg-[#07131F]/60 hover:border-white/25'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
-                  <h4 className="font-semibold text-xs text-[#102A43] leading-snug">{station.name}</h4>
-                  <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 text-[#627D98] whitespace-nowrap">
+                  <h4 className="font-semibold text-xs text-white leading-snug">{station.name}</h4>
+                  <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/10 text-slate-300 whitespace-nowrap">
                     {station.operator_country}
                   </span>
                 </div>
-                <div className="text-[11px] text-[#627D98] mt-1 line-clamp-1">{station.scientific_focus}</div>
-                <div className="flex items-center justify-between mt-2 pt-2 border-t border-slate-100 text-[10px] font-mono text-[#627D98]">
+                <div className="text-[11px] text-slate-400 mt-1 line-clamp-1">{station.scientific_focus}</div>
+                <div className="flex items-center justify-between mt-2 pt-2 border-t border-white/5 text-[10px] font-mono text-slate-400">
                   <span>{station.latitude.toFixed(2)}°, {station.longitude.toFixed(2)}°</span>
                   {station.current_temp_c !== null && (
-                    <span className="font-semibold text-[#168C91]">{station.current_temp_c}°C</span>
+                    <span className="font-semibold text-cyan-300">{station.current_temp_c}°C</span>
                   )}
                 </div>
               </div>
@@ -242,86 +197,48 @@ export default function Observatory() {
           )}
         </div>
 
-        {/* Selected Station Detail Footer Card */}
         {selectedStation && (
-          <div className="p-4 bg-[#102A43] text-white border-t border-[#168C91]/30">
-            <div className="flex justify-between items-start mb-2">
+          <div className="p-4 bg-[#07131F] text-white border-t border-cyan-500/30">
+            <div className="flex justify-between items-start mb-1.5">
               <div>
-                <span className="text-[10px] font-mono uppercase tracking-wider text-[#B9E6F2]">
-                  {selectedStation.type_display}
-                </span>
+                <span className="text-[10px] font-mono uppercase tracking-wider text-cyan-300">{selectedStation.type_display}</span>
                 <h3 className="text-sm font-bold text-white leading-tight">{selectedStation.name}</h3>
               </div>
-              <button
-                onClick={() => setSelectedStation(null)}
-                className="text-white/60 hover:text-white text-xs cursor-pointer"
-              >
-                ✕
-              </button>
+              <button onClick={() => setSelectedStation(null)} className="text-slate-400 hover:text-white text-xs cursor-pointer">✕</button>
             </div>
-            <p className="text-xs text-white/80 line-clamp-2 mb-3 leading-relaxed">
-              {selectedStation.description}
-            </p>
-            <div className="grid grid-cols-2 gap-2 text-[11px] font-mono bg-white/10 p-2 rounded">
-              <div>
-                <span className="text-white/60 block text-[9px] uppercase">Elevation</span>
-                {selectedStation.elevation_m ? `${selectedStation.elevation_m}m` : 'Sea level'}
-              </div>
-              <div>
-                <span className="text-white/60 block text-[9px] uppercase">Telemetry</span>
-                {selectedStation.current_temp_c !== null ? `${selectedStation.current_temp_c}°C` : 'Telemetry offline'}
-              </div>
+            <p className="text-xs text-slate-300 line-clamp-2 mb-2.5">{selectedStation.description}</p>
+            <div className="grid grid-cols-2 gap-2 text-[11px] font-mono bg-[#0B1C2D] p-2 rounded border border-white/10">
+              <div><span className="text-slate-400 block text-[9px] uppercase">Elevation</span>{selectedStation.elevation_m ? `${selectedStation.elevation_m}m` : 'Sea level'}</div>
+              <div><span className="text-slate-400 block text-[9px] uppercase">Telemetry</span>{selectedStation.current_temp_c !== null ? `${selectedStation.current_temp_c}°C` : 'Offline'}</div>
             </div>
           </div>
         )}
       </div>
 
-      {/* Main Leaflet Map Container */}
-      <div className="polar-map-canvas flex-1 w-full relative">
-        <MapContainer
-          center={mapTarget.center}
-          zoom={mapTarget.zoom}
-          scrollWheelZoom={true}
-          className="h-full w-full"
-        >
+      <div className="flex-1 h-full w-full relative">
+        <MapContainer center={mapTarget.center} zoom={mapTarget.zoom} scrollWheelZoom={true} className="h-full w-full">
           <MapController center={mapTarget.center} zoom={mapTarget.zoom} />
+          <TileLayer attribution={basemapLayers[basemap].attribution} url={basemapLayers[basemap].url} maxZoom={18} />
+          {basemapLayers[basemap].refUrl && <TileLayer url={basemapLayers[basemap].refUrl} maxZoom={18} />}
 
-          {/* Primary Base Layer (No 403 blocks) */}
-          <TileLayer
-            attribution={basemapLayers[basemap].attribution}
-            url={basemapLayers[basemap].url}
-            maxZoom={18}
-          />
-
-          {/* Reference Layer (Labels & Boundaries) if available */}
-          {basemapLayers[basemap].refUrl && (
-            <TileLayer
-              url={basemapLayers[basemap].refUrl}
-              maxZoom={18}
-            />
-          )}
-
-          {/* Markers */}
           {filteredStations.map(station => (
             <Marker
               key={station.id}
               position={[station.latitude, station.longitude]}
-              icon={createStationIcon(station.station_type, selectedStation?.id === station.id)}
-              eventHandlers={{
-                click: () => setSelectedStation(station)
-              }}
+              icon={createStationIcon(station.station_type)}
+              eventHandlers={{ click: () => setSelectedStation(station) }}
             >
-              <Popup className="custom-polar-popup">
-                <div className="p-2 max-w-xs text-[#243B53]">
+              <Popup>
+                <div className="p-1 max-w-xs">
                   <div className="flex items-center justify-between gap-2 mb-1">
-                    <span className="text-[10px] uppercase font-bold text-[#168C91]">{station.type_display}</span>
-                    <span className="text-[10px] font-mono text-[#627D98]">{station.operator_country}</span>
+                    <span className="text-[10px] font-mono uppercase font-bold text-cyan-300">{station.type_display}</span>
+                    <span className="text-[10px] font-mono text-slate-400">{station.operator_country}</span>
                   </div>
-                  <h3 className="font-bold text-sm text-[#102A43] mb-1 leading-snug">{station.name}</h3>
-                  <p className="text-xs text-[#627D98] mb-2 leading-relaxed">{station.description}</p>
-                  <div className="text-[11px] font-mono bg-slate-50 p-1.5 rounded border border-[#D9E2EC] flex justify-between">
-                    <span>Focus: {station.scientific_focus}</span>
-                    {station.current_temp_c !== null && <span className="font-bold text-[#168C91]">{station.current_temp_c}°C</span>}
+                  <h3 className="font-bold text-sm text-white mb-1">{station.name}</h3>
+                  <p className="text-xs text-slate-300 mb-2">{station.description}</p>
+                  <div className="text-[11px] font-mono bg-[#07131F] p-1.5 rounded border border-white/10 flex justify-between">
+                    <span className="text-slate-300">{station.scientific_focus}</span>
+                    {station.current_temp_c !== null && <span className="font-bold text-cyan-300 ml-2">{station.current_temp_c}°C</span>}
                   </div>
                 </div>
               </Popup>
