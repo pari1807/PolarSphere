@@ -20,12 +20,19 @@ class Paper(models.Model):
         ('expert', 'Expert / Academic Peer-Reviewed'),
     ]
 
+    STATUS_CHOICES = [
+        ('draft', 'Draft'),
+        ('published', 'Published'),
+        ('archived', 'Archived'),
+    ]
+
     title = models.CharField(max_length=300)
     slug = models.SlugField(max_length=320, unique=True)
     category = models.ForeignKey(Category, on_delete=models.CASCADE, related_name='papers')
     authors = models.CharField(max_length=300)
     institution = models.CharField(max_length=250, blank=True)
     year = models.IntegerField(default=2025)
+    publication_date = models.DateField(blank=True, null=True)
     abstract = models.TextField()
     plain_summary = models.TextField(help_text="Clear, jargon-free summary for general public and students")
     reading_level = models.CharField(max_length=20, choices=READING_LEVELS, default='intermediate')
@@ -33,6 +40,9 @@ class Paper(models.Model):
     doi = models.CharField(max_length=100, blank=True)
     citation_text = models.TextField(blank=True)
     pdf_file = models.FileField(upload_to='research_papers/', blank=True, null=True)
+    cover_image = models.ImageField(upload_to='research_covers/', blank=True, null=True)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='published')
+    view_count = models.PositiveIntegerField(default=0)
     download_count = models.PositiveIntegerField(default=0)
     is_featured = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)

@@ -15,6 +15,8 @@ class Topic(models.Model):
     image = models.ImageField(upload_to='learning/topics/', blank=True, null=True)
     estimated_read_time_min = models.PositiveIntegerField(default=5)
     order = models.PositiveIntegerField(default=1)
+    is_published = models.BooleanField(default=True)
+    is_featured = models.BooleanField(default=False)
 
     class Meta:
         ordering = ['order', 'title']

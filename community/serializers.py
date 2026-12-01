@@ -1,5 +1,53 @@
 from rest_framework import serializers
-from .models import Thread, Comment, Question, Poll, Choice, Vote
+from .models import Community, CommunityMembership, Thread, Comment, Question, Poll, Choice, Vote, Report
+
+
+class CommunitySerializer(serializers.ModelSerializer):
+    policy_display = serializers.CharField(source='get_membership_policy_display', read_only=True)
+    members_count = serializers.SerializerMethodField()
+    pending_requests_count = serializers.SerializerMethodField()
+    membership_status = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Community
+        fields = [
+            'id', 'name', 'slug', 'category', 'description', 'cover_image',
+            'membership_policy', 'policy_display', 'is_published',
+            'members_count', 'pending_requests_count', 'membership_status',
+            'created_at', 'updated_at',
+        ]
+
+    def get_members_count(self, obj):
+        return obj.memberships.filter(status='approved').count()
+
+    def get_pending_requests_count(self, obj):
+        return obj.memberships.filter(status='pending').count()
+
+    def get_membership_status(self, obj):
+        request = self.context.get('request')
+        if request and request.user.is_authenticated:
+            m = obj.memberships.filter(user=request.user).first()
+            return m.status if m else None
+        return None
+
+
+class CommunityMembershipSerializer(serializers.ModelSerializer):
+    username = serializers.CharField(source='user.username', read_only=True)
+    email = serializers.EmailField(source='user.email', read_only=True)
+    user_role = serializers.CharField(source='user.get_role_display', read_only=True)
+    community_name = serializers.CharField(source='community.name', read_only=True)
+
+    class Meta:
+        model = CommunityMembership
+        fields = ['id', 'community', 'community_name', 'user', 'username', 'email', 'user_role', 'role', 'status', 'joined_at']
+
+
+class ReportSerializer(serializers.ModelSerializer):
+    reporter_name = serializers.CharField(source='reporter.username', read_only=True)
+
+    class Meta:
+        model = Report
+        fields = ['id', 'reporter', 'reporter_name', 'target_type', 'target_id', 'reason', 'status', 'created_at']
 
 
 class CommentSerializer(serializers.ModelSerializer):

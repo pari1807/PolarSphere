@@ -1,6 +1,17 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import Layout from './components/layout/Layout';
+import AdminRoute from './components/auth/AdminRoute';
+import AdminLayout from './admin/AdminLayout';
+import AdminLogin from './admin/pages/AdminLogin';
+import AdminDashboard from './admin/pages/AdminDashboard';
+import AdminResearch from './admin/pages/AdminResearch';
+import AdminCommunities from './admin/pages/AdminCommunities';
+import AdminEvents from './admin/pages/AdminEvents';
+import AdminUsers from './admin/pages/AdminUsers';
+import AdminContent from './admin/pages/AdminContent';
+import AdminAnalytics from './admin/pages/AdminAnalytics';
+import AdminHealth from './admin/pages/AdminHealth';
 import Landing from './pages/Landing';
 import Login from './pages/Login';
 import Register from './pages/Register';
@@ -23,6 +34,7 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <Routes>
+          {/* Separate Public Website */}
           <Route element={<Layout />}>
             <Route path="/" element={<Landing />} />
             <Route path="/login" element={<Login />} />
@@ -39,6 +51,27 @@ export default function App() {
             <Route path="/learning" element={<LearningHub />} />
             <Route path="/learning/:id" element={<TopicDetail />} />
             <Route path="/profile" element={<Profile />} />
+          </Route>
+
+          {/* Separate Admin Control Center */}
+          <Route path="/admin/login" element={<AdminLogin />} />
+          <Route
+            path="/admin"
+            element={
+              <AdminRoute>
+                <AdminLayout />
+              </AdminRoute>
+            }
+          >
+            <Route index element={<Navigate to="/admin/dashboard" replace />} />
+            <Route path="dashboard" element={<AdminDashboard />} />
+            <Route path="research" element={<AdminResearch />} />
+            <Route path="communities" element={<AdminCommunities />} />
+            <Route path="events" element={<AdminEvents />} />
+            <Route path="users" element={<AdminUsers />} />
+            <Route path="content" element={<AdminContent />} />
+            <Route path="analytics" element={<AdminAnalytics />} />
+            <Route path="health" element={<AdminHealth />} />
           </Route>
         </Routes>
       </AuthProvider>

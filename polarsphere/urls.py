@@ -16,6 +16,7 @@ from media_center import views as media_views
 from learning import views as learning_views
 
 # REST API views
+from core import admin_api_views as core_admin_api
 from accounts import api_views as accounts_api
 from research import api_views as research_api
 from climate import api_views as climate_api
@@ -24,9 +25,13 @@ from events import api_views as events_api
 from community import api_views as community_api
 from media_center import api_views as media_api
 from learning import api_views as learning_api
+from accounts import admin_api
 
 urlpatterns = [
-    # ── Admin ────────────────────────────────────────────
+    # ── React Admin SPA Routes (must precede Django Admin) ──
+    re_path(r'^admin/(dashboard|research|communities|events|users|content|analytics|health|login)(/.*)?$', core_views.react_app_view, name='react_admin_spa'),
+
+    # ── Django Native Admin ──────────────────────────────
     path('admin/', admin.site.urls),
 
     # ── React Static Assets ──────────────────────────────
@@ -34,6 +39,8 @@ urlpatterns = [
 
     # ── REST API ─────────────────────────────────────────
     # Auth
+    path('api/admin/<str:section>/', admin_api.admin_api, name='admin_api'),
+    path('api/admin/<str:section>/<int:item_id>/', admin_api.admin_api, name='admin_api_item'),
     path('api/auth/register/', accounts_api.api_register, name='api_register'),
     path('api/auth/login/', accounts_api.api_login, name='api_login'),
     path('api/auth/logout/', accounts_api.api_logout, name='api_logout'),
@@ -64,6 +71,8 @@ urlpatterns = [
     path('api/events/<int:event_id>/register/', events_api.api_register_event, name='api_register_event'),
 
     # Community
+    path('api/community/communities/', community_api.api_communities, name='api_communities'),
+    path('api/community/communities/<int:community_id>/join/', community_api.api_join_community, name='api_join_community'),
     path('api/community/threads/', community_api.api_threads, name='api_threads'),
     path('api/community/threads/<int:thread_id>/', community_api.api_thread_detail, name='api_thread_detail'),
     path('api/community/threads/create/', community_api.api_create_thread, name='api_create_thread'),
@@ -72,6 +81,30 @@ urlpatterns = [
     path('api/community/questions/ask/', community_api.api_ask_question, name='api_ask_question'),
     path('api/community/polls/', community_api.api_polls, name='api_polls'),
     path('api/community/polls/<int:poll_id>/vote/', community_api.api_vote_poll, name='api_vote_poll'),
+
+    # Public News & Announcements
+    path('api/news/', core_views.api_public_news, name='api_public_news'),
+
+    # ── Admin Control Center REST API (Strictly Protected) ──
+    path('api/admin-panel/overview/', core_admin_api.admin_overview, name='admin_api_overview'),
+    path('api/admin-panel/papers/', core_admin_api.admin_papers_list_create, name='admin_api_papers'),
+    path('api/admin-panel/papers/<int:paper_id>/', core_admin_api.admin_paper_detail, name='admin_api_paper_detail'),
+    path('api/admin-panel/communities/', core_admin_api.admin_communities_list_create, name='admin_api_communities'),
+    path('api/admin-panel/communities/<int:community_id>/', core_admin_api.admin_community_detail, name='admin_api_community_detail'),
+    path('api/admin-panel/communities/<int:community_id>/members/', core_admin_api.admin_community_members, name='admin_api_community_members'),
+    path('api/admin-panel/memberships/<int:membership_id>/', core_admin_api.admin_membership_update, name='admin_api_membership_update'),
+    path('api/admin-panel/moderation/', core_admin_api.admin_moderation_queue, name='admin_api_moderation'),
+    path('api/admin-panel/reports/<int:report_id>/', core_admin_api.admin_report_update, name='admin_api_report_update'),
+    path('api/admin-panel/questions/<int:question_id>/', core_admin_api.admin_question_update, name='admin_api_question_update'),
+    path('api/admin-panel/events/', core_admin_api.admin_events_list_create, name='admin_api_events'),
+    path('api/admin-panel/events/<int:event_id>/', core_admin_api.admin_event_detail, name='admin_api_event_detail'),
+    path('api/admin-panel/events/<int:event_id>/registrations/', core_admin_api.admin_event_registrations, name='admin_api_event_registrations'),
+    path('api/admin-panel/users/', core_admin_api.admin_users_list, name='admin_api_users'),
+    path('api/admin-panel/users/<int:user_id>/', core_admin_api.admin_user_update, name='admin_api_user_update'),
+    path('api/admin-panel/content/<str:content_type>/', core_admin_api.admin_content_manage, name='admin_api_content'),
+    path('api/admin-panel/content/<str:content_type>/<int:item_id>/', core_admin_api.admin_content_item, name='admin_api_content_item'),
+    path('api/admin-panel/analytics/', core_admin_api.admin_analytics, name='admin_api_analytics'),
+    path('api/admin-panel/health/', core_admin_api.admin_system_health, name='admin_api_health'),
 
     # Media Center
     path('api/media/photos/', media_api.api_photos, name='api_photos'),
@@ -108,7 +141,7 @@ urlpatterns = [
     # ── Primary Modern React SPA Routes ──────────────────
     # All primary user-facing URLs serve the React.js application
     path('', core_views.react_app_view, name='react_root'),
-    re_path(r'^(?!api/|admin/|legacy/|media/|assets/|static/).*$', core_views.react_app_view, name='react_spa'),
+    re_path(r'^(?!api/|admin/(?!dashboard(?:/|$))|legacy/|media/|assets/|static/).*$', core_views.react_app_view, name='react_spa'),
 ]
 
 if settings.DEBUG:

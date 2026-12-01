@@ -82,7 +82,16 @@ export default function Navbar() {
                 <ChevronDown size={14} />
               </button>
               {userMenuOpen && (
-                <div className="absolute right-0 top-full mt-2 w-48 bg-[var(--color-surface)] rounded-[var(--radius-lg)] shadow-[var(--shadow-lg)] border border-[var(--color-border)] py-1 z-50">
+                <div className="absolute right-0 top-full mt-2 w-52 bg-[var(--color-surface)] rounded-[var(--radius-lg)] shadow-[var(--shadow-lg)] border border-[var(--color-border)] py-1 z-50">
+                  {(user.is_staff || user.is_superuser) && (
+                    <Link
+                      to="/admin/dashboard"
+                      onClick={() => setUserMenuOpen(false)}
+                      className="block px-4 py-2.5 text-sm font-semibold text-[#168C91] hover:bg-[var(--color-muted)] no-underline border-b border-[var(--color-border)]"
+                    >
+                      Admin Control Center
+                    </Link>
+                  )}
                   <Link
                     to="/dashboard"
                     onClick={() => setUserMenuOpen(false)}

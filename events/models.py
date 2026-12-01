@@ -9,6 +9,12 @@ class Event(models.Model):
         ('briefing', 'Climate Policy Briefing'),
     ]
 
+    STATUS_CHOICES = [
+        ('published', 'Published'),
+        ('draft', 'Draft'),
+        ('cancelled', 'Cancelled'),
+    ]
+
     title = models.CharField(max_length=250)
     slug = models.SlugField(unique=True)
     event_type = models.CharField(max_length=20, choices=EVENT_TYPES, default='webinar')
@@ -16,11 +22,15 @@ class Event(models.Model):
     speaker_title = models.CharField(max_length=200, blank=True)
     start_time = models.DateTimeField()
     end_time = models.DateTimeField()
+    registration_deadline = models.DateTimeField(blank=True, null=True)
+    max_participants = models.PositiveIntegerField(blank=True, null=True)
     venue = models.CharField(max_length=250, default='Virtual Live Stream')
+    meeting_url = models.URLField(blank=True, default='')
     description = models.TextField()
     agenda = models.TextField(blank=True, help_text="Session breakdown or schedule")
     banner_image = models.ImageField(upload_to='events/', blank=True, null=True)
     recording_url = models.URLField(blank=True, help_text="Link to replay video if past event")
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='published')
     is_published = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 

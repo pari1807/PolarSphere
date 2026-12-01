@@ -26,9 +26,12 @@ class UserProfileSerializer(serializers.ModelSerializer):
             'institution', 'country', 'interests', 'bio',
             'is_public_profile', 'newsletter_subscribed',
             'profile_image', 'bookmarks_count', 'registrations_count',
-            'date_joined',
+            'date_joined', 'last_login', 'is_staff', 'is_superuser', 'is_active',
         ]
-        read_only_fields = ['id', 'username', 'email', 'date_joined']
+        read_only_fields = [
+            'id', 'username', 'email', 'date_joined', 'last_login',
+            'is_staff', 'is_superuser', 'is_active',
+        ]
 
     def get_bookmarks_count(self, obj):
         return obj.bookmarks.count()

@@ -13,7 +13,7 @@ from .serializers import (
 @api_view(['GET'])
 @permission_classes([AllowAny])
 def api_topics(request):
-    topics = Topic.objects.all()
+    topics = Topic.objects.filter(is_published=True)
     level = request.GET.get('level')
     if level:
         topics = topics.filter(level=level)

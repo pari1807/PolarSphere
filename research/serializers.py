@@ -22,10 +22,11 @@ class PaperListSerializer(serializers.ModelSerializer):
     class Meta:
         model = Paper
         fields = [
-            'id', 'title', 'slug', 'category_name', 'category_slug',
-            'authors', 'institution', 'year', 'plain_summary',
-            'reading_level', 'keywords_list', 'is_featured',
-            'download_count', 'is_bookmarked',
+            'id', 'title', 'slug', 'category', 'category_name', 'category_slug',
+            'authors', 'institution', 'year', 'publication_date', 'plain_summary',
+            'reading_level', 'keywords', 'keywords_list', 'status', 'is_featured',
+            'cover_image', 'pdf_file', 'view_count', 'download_count', 'is_bookmarked',
+            'created_at',
         ]
 
     def get_keywords_list(self, obj):

@@ -1,9 +1,67 @@
 from django.db import models
 from django.conf import settings
 
+
+class Community(models.Model):
+    MEMBERSHIP_POLICIES = [
+        ('open', 'Open (Instant Join)'),
+        ('approval', 'Approval Required'),
+        ('invite', 'Invite Only'),
+    ]
+
+    name = models.CharField(max_length=180)
+    slug = models.SlugField(max_length=200, unique=True)
+    category = models.CharField(max_length=80, default='Polar Science')
+    description = models.TextField()
+    cover_image = models.ImageField(upload_to='communities/', blank=True, null=True)
+    membership_policy = models.CharField(max_length=20, choices=MEMBERSHIP_POLICIES, default='open')
+    is_published = models.BooleanField(default=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='created_communities'
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name_plural = 'Communities'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return self.name
+
+
+class CommunityMembership(models.Model):
+    ROLE_CHOICES = [
+        ('member', 'Member'),
+        ('moderator', 'Moderator'),
+        ('admin', 'Community Admin'),
+    ]
+    STATUS_CHOICES = [
+        ('approved', 'Approved'),
+        ('pending', 'Pending Approval'),
+        ('rejected', 'Rejected'),
+    ]
+
+    community = models.ForeignKey(Community, on_delete=models.CASCADE, related_name='memberships')
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='community_memberships')
+    role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='member')
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='approved')
+    joined_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('community', 'user')
+        ordering = ['-joined_at']
+
+    def __str__(self):
+        return f"{self.user.username} in {self.community.name} ({self.status})"
+
+
 class Thread(models.Model):
     title = models.CharField(max_length=250)
     slug = models.SlugField(max_length=280, unique=True)
+    community = models.ForeignKey(
+        Community, on_delete=models.SET_NULL, null=True, blank=True, related_name='threads'
+    )
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='threads')
     category = models.CharField(max_length=80, default='General Science')
     content = models.TextField()

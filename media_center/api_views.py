@@ -11,7 +11,7 @@ from .serializers import (
 @api_view(['GET'])
 @permission_classes([AllowAny])
 def api_photos(request):
-    photos = Photo.objects.all()
+    photos = Photo.objects.filter(is_published=True)
     category = request.GET.get('category')
     if category:
         photos = photos.filter(category=category)
@@ -21,7 +21,7 @@ def api_photos(request):
 @api_view(['GET'])
 @permission_classes([AllowAny])
 def api_videos(request):
-    videos = Video.objects.all()
+    videos = Video.objects.filter(is_published=True)
     category = request.GET.get('category')
     if category:
         videos = videos.filter(category=category)
@@ -31,7 +31,7 @@ def api_videos(request):
 @api_view(['GET'])
 @permission_classes([AllowAny])
 def api_stories(request):
-    stories = Story.objects.all()
+    stories = Story.objects.filter(is_published=True)
     return Response(StoryListSerializer(stories, many=True).data)
 
 

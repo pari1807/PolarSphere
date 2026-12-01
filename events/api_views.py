@@ -6,10 +6,13 @@ from .models import Event, Registration
 from .serializers import EventListSerializer, EventDetailSerializer
 
 
+from django.utils import timezone
+
+
 @api_view(['GET'])
 @permission_classes([AllowAny])
 def api_events(request):
-    events = Event.objects.filter(is_published=True)
+    events = Event.objects.filter(is_published=True).exclude(status='draft')
     event_type = request.GET.get('type')
     if event_type:
         events = events.filter(event_type=event_type)
@@ -33,6 +36,13 @@ def api_register_event(request, event_id):
         event = Event.objects.get(pk=event_id, is_published=True)
     except Event.DoesNotExist:
         return Response({'error': 'Event not found.'}, status=404)
+
+    if event.status == 'cancelled':
+        return Response({'error': 'This event has been cancelled.'}, status=400)
+    if event.registration_deadline and timezone.now() > event.registration_deadline:
+        return Response({'error': 'Registration deadline has passed.'}, status=400)
+    if event.max_participants and event.registrations.count() >= event.max_participants:
+        return Response({'error': 'Event participant limit reached.'}, status=400)
 
     reg, created = Registration.objects.get_or_create(user=request.user, event=event)
     if not created:

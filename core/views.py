@@ -8,6 +8,29 @@ from community.models import Thread
 import os
 from django.conf import settings
 from django.http import HttpResponse, Http404
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
+from core.models import NewsItem
+
+
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def api_public_news(request):
+    items = NewsItem.objects.filter(is_published=True)
+    return Response([{
+        'id': n.id,
+        'title': n.title,
+        'slug': n.slug,
+        'summary': n.summary,
+        'content': n.content,
+        'category': n.category,
+        'source': n.source,
+        'url': n.url,
+        'published_date': n.published_date,
+        'is_featured': n.is_featured,
+        'is_announcement': n.is_announcement,
+    } for n in items])
 
 def react_app_view(request, *args, **kwargs):
     """Serves the compiled React SPA index.html for all frontend routes."""

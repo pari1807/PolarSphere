@@ -14,6 +14,8 @@ class Photo(models.Model):
     photographer = models.CharField(max_length=150, blank=True)
     location = models.CharField(max_length=150, blank=True)
     date_taken = models.DateField(blank=True, null=True)
+    is_published = models.BooleanField(default=True)
+    is_featured = models.BooleanField(default=False)
 
     def __str__(self):
         return self.title
@@ -30,6 +32,8 @@ class Video(models.Model):
     thumbnail = models.ImageField(upload_to='media_center/videos/', blank=True, null=True)
     duration_minutes = models.PositiveIntegerField(default=10)
     description = models.TextField()
+    is_published = models.BooleanField(default=True)
+    is_featured = models.BooleanField(default=False)
 
     def __str__(self):
         return self.title
@@ -44,6 +48,8 @@ class Story(models.Model):
     lead_paragraph = models.TextField()
     published_date = models.DateField(auto_now_add=True)
     is_timeline = models.BooleanField(default=True, help_text="Multi-day journal entries timeline")
+    is_published = models.BooleanField(default=True)
+    is_featured = models.BooleanField(default=False)
 
     class Meta:
         verbose_name_plural = 'Stories'

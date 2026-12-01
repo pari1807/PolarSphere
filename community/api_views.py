@@ -3,11 +3,45 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework import status as drf_status
 from django.db.models import F
-from .models import Thread, Comment, Question, Poll, Choice, Vote
+from .models import Community, CommunityMembership, Thread, Comment, Question, Poll, Choice, Vote, Report
 from .serializers import (
+    CommunitySerializer,
     ThreadListSerializer, ThreadDetailSerializer,
     QuestionSerializer, PollSerializer,
 )
+
+
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def api_communities(request):
+    communities = Community.objects.filter(is_published=True)
+    category = request.GET.get('category')
+    if category:
+        communities = communities.filter(category__iexact=category)
+    return Response(CommunitySerializer(communities, many=True, context={'request': request}).data)
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def api_join_community(request, community_id):
+    try:
+        community = Community.objects.get(pk=community_id, is_published=True)
+    except Community.DoesNotExist:
+        return Response({'error': 'Community not found.'}, status=404)
+
+    if community.membership_policy == 'invite':
+        return Response({'error': 'This community is invite-only.'}, status=403)
+
+    existing = CommunityMembership.objects.filter(community=community, user=request.user).first()
+    if existing:
+        return Response({'status': existing.status, 'message': f'Membership status: {existing.status}.'})
+
+    initial_status = 'approved' if community.membership_policy == 'open' else 'pending'
+    m = CommunityMembership.objects.create(community=community, user=request.user, status=initial_status)
+    return Response({
+        'status': m.status,
+        'message': 'Joined community!' if initial_status == 'approved' else 'Membership request submitted for approval.',
+    }, status=drf_status.HTTP_201_CREATED)
 
 
 @api_view(['GET'])

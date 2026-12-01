@@ -12,7 +12,8 @@ class EventListSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'title', 'slug', 'event_type', 'type_display',
             'speaker_name', 'speaker_title', 'start_time', 'end_time',
-            'venue', 'banner_image', 'is_published',
+            'registration_deadline', 'max_participants',
+            'venue', 'meeting_url', 'banner_image', 'status', 'is_published',
             'registrations_count', 'is_registered',
         ]
 

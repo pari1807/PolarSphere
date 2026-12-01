@@ -53,6 +53,16 @@ export default function ResearchDetail() {
             {paper.category_name}
           </span>
           <div className="flex gap-2">
+            {paper.pdf_file && (
+              <a
+                href={paper.pdf_file}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#102A43] hover:bg-[#168C91] text-white text-xs font-medium no-underline transition-colors"
+              >
+                <Download size={14} /> Open Manuscript PDF
+              </a>
+            )}
             <button
               onClick={handleBookmark}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium cursor-pointer transition-colors ${

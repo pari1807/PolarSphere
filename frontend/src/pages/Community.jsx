@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
-import { MessageSquare, HelpCircle, CheckCircle, Vote, Send } from 'lucide-react';
+import { MessageSquare, HelpCircle, Users, Vote, Send } from 'lucide-react';
 import api from '../api/client';
 
 export default function Community() {
+  const [communities, setCommunities] = useState([]);
   const [threads, setThreads] = useState([]);
   const [questions, setQuestions] = useState([]);
   const [polls, setPolls] = useState([]);
@@ -10,7 +11,14 @@ export default function Community() {
   const [selectedTopic, setSelectedTopic] = useState('Polar Dynamics');
   const [submitting, setSubmitting] = useState(false);
 
+  const loadCommunities = () => {
+    api.get('/community/communities/')
+      .then(res => setCommunities(res.data))
+      .catch(() => {});
+  };
+
   useEffect(() => {
+    loadCommunities();
     api.get('/community/threads/')
       .then(res => setThreads(res.data))
       .catch(() => {});
@@ -23,6 +31,16 @@ export default function Community() {
       .then(res => setPolls(res.data))
       .catch(() => {});
   }, []);
+
+  const handleJoinCommunity = async (communityId) => {
+    try {
+      const res = await api.post(`/community/communities/${communityId}/join/`);
+      alert(res.data.message);
+      loadCommunities();
+    } catch (err) {
+      alert(err.response?.data?.error || 'Please sign in to join a scientific community.');
+    }
+  };
 
   const handleAsk = async (e) => {
     e.preventDefault();
@@ -56,9 +74,48 @@ export default function Community() {
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-[#102A43]">Community & Scientist Inquiries</h1>
         <p className="text-sm text-[#627D98] mt-1">
-          Peer-reviewed forums, live polls, and direct Q&A with active polar researchers.
+          Peer-reviewed polar communities, discussion threads, live polls, and direct Q&A with active polar researchers.
         </p>
       </div>
+
+      {/* Published Communities */}
+      {communities.length > 0 && (
+        <div className="mb-10">
+          <h2 className="text-xl font-bold text-[#102A43] mb-4 flex items-center gap-2">
+            <Users size={20} className="text-[#168C91]" />
+            Scientific Communities
+          </h2>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {communities.map(c => (
+              <div key={c.id} className="bg-white rounded-xl border border-[#D9E2EC] p-5 shadow-sm flex flex-col justify-between">
+                <div>
+                  <span className="px-2.5 py-0.5 rounded bg-[#B9E6F2]/40 text-[#102A43] text-xs font-semibold uppercase">
+                    {c.category}
+                  </span>
+                  <h3 className="font-bold text-lg text-[#102A43] mt-2 mb-1">{c.name}</h3>
+                  <p className="text-xs text-[#627D98] mb-3 line-clamp-3">{c.description}</p>
+                </div>
+                <div className="pt-3 border-t border-[#D9E2EC] flex items-center justify-between text-xs">
+                  <span className="font-mono text-[#627D98]">{c.members_count} members · {c.policy_display}</span>
+                  <button
+                    onClick={() => handleJoinCommunity(c.id)}
+                    disabled={!!c.membership_status}
+                    className={`px-3 py-1.5 rounded-lg font-semibold cursor-pointer ${
+                      c.membership_status === 'approved'
+                        ? 'bg-[#27AB83] text-white cursor-default'
+                        : c.membership_status === 'pending'
+                        ? 'bg-amber-100 text-amber-800 cursor-default'
+                        : 'bg-[#168C91] hover:bg-[#14797E] text-white'
+                    }`}
+                  >
+                    {c.membership_status === 'approved' ? 'Joined' : c.membership_status === 'pending' ? 'Pending' : 'Join'}
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="grid lg:grid-cols-3 gap-8">
         {/* Main Forum Threads Column */}

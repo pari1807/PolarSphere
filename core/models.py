@@ -18,6 +18,9 @@ class NewsItem(models.Model):
     source = models.CharField(max_length=150, blank=True)
     url = models.URLField(blank=True)
     image = models.ImageField(upload_to='news/', blank=True, null=True)
+    is_published = models.BooleanField(default=True)
+    is_featured = models.BooleanField(default=False)
+    is_announcement = models.BooleanField(default=False)
 
     class Meta:
         ordering = ['-published_date']

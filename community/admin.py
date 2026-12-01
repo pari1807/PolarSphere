@@ -1,5 +1,18 @@
 from django.contrib import admin
-from .models import Thread, Comment, Question, Poll, Choice, Vote, Report
+from .models import Community, CommunityMembership, Thread, Comment, Question, Poll, Choice, Vote, Report
+
+
+@admin.register(Community)
+class CommunityAdmin(admin.ModelAdmin):
+    list_display = ('name', 'category', 'membership_policy', 'is_published', 'created_at')
+    list_filter = ('category', 'membership_policy', 'is_published')
+    prepopulated_fields = {'slug': ('name',)}
+
+
+@admin.register(CommunityMembership)
+class CommunityMembershipAdmin(admin.ModelAdmin):
+    list_display = ('community', 'user', 'role', 'status', 'joined_at')
+    list_filter = ('status', 'role', 'community')
 
 
 @admin.register(Thread)
