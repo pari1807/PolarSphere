@@ -1,5 +1,5 @@
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from .models import Photo, Video, Story
 from .serializers import (
@@ -9,7 +9,7 @@ from .serializers import (
 
 
 @api_view(['GET'])
-@permission_classes([AllowAny])
+@permission_classes([IsAuthenticated])
 def api_photos(request):
     photos = Photo.objects.filter(is_published=True)
     category = request.GET.get('category')
@@ -19,7 +19,7 @@ def api_photos(request):
 
 
 @api_view(['GET'])
-@permission_classes([AllowAny])
+@permission_classes([IsAuthenticated])
 def api_videos(request):
     videos = Video.objects.filter(is_published=True)
     category = request.GET.get('category')
@@ -29,14 +29,14 @@ def api_videos(request):
 
 
 @api_view(['GET'])
-@permission_classes([AllowAny])
+@permission_classes([IsAuthenticated])
 def api_stories(request):
     stories = Story.objects.filter(is_published=True)
     return Response(StoryListSerializer(stories, many=True, context={'request': request}).data)
 
 
 @api_view(['GET'])
-@permission_classes([AllowAny])
+@permission_classes([IsAuthenticated])
 def api_story_detail(request, story_id):
     try:
         story = Story.objects.prefetch_related('days').get(pk=story_id)

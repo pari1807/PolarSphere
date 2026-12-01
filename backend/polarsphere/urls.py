@@ -40,6 +40,7 @@ urlpatterns = [
 
     # ── REST API ─────────────────────────────────────────
     path('api/health/', core_views.api_health_ping, name='api_health_ping'),
+    path('api/public/landing/', core_views.api_public_landing, name='api_public_landing'),
     # Auth
     path('api/admin/<str:section>/', admin_api.admin_api, name='admin_api'),
     path('api/admin/<str:section>/<int:item_id>/', admin_api.admin_api, name='admin_api_item'),
@@ -166,6 +167,9 @@ urlpatterns = [
     path('legacy/community/', community_views.community_hub_view, name='community_hub'),
     path('legacy/media-center/', media_views.media_center_view, name='media_center'),
     path('legacy/learning/', learning_views.learning_hub_view, name='learning_hub'),
+
+    # ── Protected Private Media (Climate Data Lab uploads) ──
+    re_path(r'^media/climate_lab/(?P<path>.*)$', core_views.serve_protected_lab_media, name='protected_lab_media'),
 
     # ── Primary Modern React SPA Routes ──────────────────
     # All primary user-facing URLs serve the React.js application

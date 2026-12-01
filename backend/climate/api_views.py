@@ -1,5 +1,5 @@
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from .models import SeaIceReading, TemperatureReading, DataSourceLog
 from .serializers import (
@@ -52,7 +52,7 @@ def api_climate_overview(request):
 
 
 @api_view(['GET'])
-@permission_classes([AllowAny])
+@permission_classes([IsAuthenticated])
 def api_sea_ice(request):
     hemisphere = request.GET.get('hemisphere', 'north')
     limit = int(request.GET.get('limit', 60))
@@ -64,7 +64,7 @@ def api_sea_ice(request):
 
 
 @api_view(['GET'])
-@permission_classes([AllowAny])
+@permission_classes([IsAuthenticated])
 def api_temperature(request):
     _ensure_temperature_readings()
     region = request.GET.get('region', 'global')
@@ -76,7 +76,7 @@ def api_temperature(request):
 
 
 @api_view(['GET'])
-@permission_classes([AllowAny])
+@permission_classes([IsAuthenticated])
 def api_data_sources(request):
     sources = DataSourceLog.objects.all()
     return Response(DataSourceLogSerializer(sources, many=True).data)

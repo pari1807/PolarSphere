@@ -22,6 +22,11 @@ const api = axios.create({
 });
 
 let cachedCsrfToken = null;
+let onUnauthorizedCallback = null;
+
+export function setUnauthorizedHandler(fn) {
+  onUnauthorizedCallback = fn;
+}
 
 function readCookie(name) {
   return document.cookie
@@ -50,5 +55,24 @@ api.interceptors.request.use(async (config) => {
   }
   return config;
 });
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error?.response?.status;
+    const url = error?.config?.url || '';
+    // Handle expired/missing session on protected API calls without hijacking login form errors
+    if (
+      (status === 401 || status === 403) &&
+      !url.includes('/auth/login') &&
+      !url.includes('/auth/register') &&
+      !url.includes('/admin-panel/') &&
+      typeof onUnauthorizedCallback === 'function'
+    ) {
+      onUnauthorizedCallback(status, url);
+    }
+    return Promise.reject(error);
+  }
+);
 
 export default api;

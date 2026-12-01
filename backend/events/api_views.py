@@ -10,7 +10,7 @@ from django.utils import timezone
 
 
 @api_view(['GET'])
-@permission_classes([AllowAny])
+@permission_classes([IsAuthenticated])
 def api_events(request):
     events = Event.objects.filter(is_published=True).exclude(status='draft')
     event_type = request.GET.get('type')
@@ -20,7 +20,7 @@ def api_events(request):
 
 
 @api_view(['GET'])
-@permission_classes([AllowAny])
+@permission_classes([IsAuthenticated])
 def api_event_detail(request, event_id):
     try:
         event = Event.objects.get(pk=event_id, is_published=True)

@@ -3,11 +3,13 @@ from research.models import Paper, Category
 from events.models import Event
 from media_center.models import Story
 from climate.models import SeaIceReading, TemperatureReading, DataSourceLog
-from community.models import Thread
+from community.models import Thread, Community
+from observatory.models import Station
 
 import os
 from django.conf import settings
 from django.http import HttpResponse, JsonResponse
+from django.views.static import serve
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -18,6 +20,65 @@ from core.models import NewsItem
 @permission_classes([AllowAny])
 def api_health_ping(request):
     return Response({'status': 'ok', 'service': 'PolarSphere Django REST API'})
+
+
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def api_public_landing(request):
+    """Public read-only summary data for the unauthenticated PolarSphere homepage."""
+    news_items = NewsItem.objects.filter(is_published=True).order_by('-published_date', '-id')[:2]
+    papers_qs = Paper.objects.select_related('category').filter(status='published')[:3]
+    events_qs = Event.objects.filter(is_published=True).exclude(status='draft')[:3]
+    communities_qs = Community.objects.filter(is_published=True)[:3]
+
+    return Response({
+        'stations_count': Station.objects.filter(is_active=True).count(),
+        'news': [{
+            'id': n.id,
+            'title': n.title,
+            'summary': n.summary,
+            'category': n.category,
+            'is_announcement': n.is_announcement,
+        } for n in news_items],
+        'papers': [{
+            'id': p.id,
+            'title': p.title,
+            'category_name': p.category.name,
+            'year': p.year,
+            'authors': p.authors,
+            'plain_summary': p.plain_summary,
+            'reading_level': p.reading_level,
+        } for p in papers_qs],
+        'events': [{
+            'id': e.id,
+            'title': e.title,
+            'type_display': e.get_event_type_display(),
+            'start_time': e.start_time,
+            'speaker_name': e.speaker_name,
+            'venue': e.venue,
+        } for e in events_qs],
+        'communities': [{
+            'id': c.id,
+            'name': c.name,
+            'category': c.category,
+            'members_count': c.memberships.filter(status='approved').count(),
+            'description': c.description,
+        } for c in communities_qs],
+    })
+
+
+def serve_protected_lab_media(request, path):
+    """Enforces authentication & ownership on private uploaded Climate Data Lab files."""
+    from climate.models import UserClimateUpload
+    if not request.user.is_authenticated:
+        return JsonResponse({'detail': 'Authentication credentials were not provided.'}, status=401)
+    clean_path = path.lstrip('/')
+    rel_file = f'climate_lab/{clean_path}'
+    if not (request.user.is_staff or request.user.is_superuser):
+        owns_file = UserClimateUpload.objects.filter(user=request.user, file=rel_file).exists()
+        if not owns_file:
+            return JsonResponse({'detail': 'You do not have permission to access this file.'}, status=403)
+    return serve(request, clean_path, document_root=settings.MEDIA_ROOT / 'climate_lab')
 
 
 @api_view(['GET'])

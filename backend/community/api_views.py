@@ -12,7 +12,7 @@ from .serializers import (
 
 
 @api_view(['GET'])
-@permission_classes([AllowAny])
+@permission_classes([IsAuthenticated])
 def api_communities(request):
     communities = Community.objects.filter(is_published=True)
     category = request.GET.get('category')
@@ -45,7 +45,7 @@ def api_join_community(request, community_id):
 
 
 @api_view(['GET'])
-@permission_classes([AllowAny])
+@permission_classes([IsAuthenticated])
 def api_threads(request):
     threads = Thread.objects.select_related('author').all()
     category = request.GET.get('category')
@@ -55,7 +55,7 @@ def api_threads(request):
 
 
 @api_view(['GET'])
-@permission_classes([AllowAny])
+@permission_classes([IsAuthenticated])
 def api_thread_detail(request, thread_id):
     try:
         thread = Thread.objects.select_related('author').get(pk=thread_id)
@@ -117,7 +117,7 @@ def api_create_comment(request, thread_id):
 
 
 @api_view(['GET'])
-@permission_classes([AllowAny])
+@permission_classes([IsAuthenticated])
 def api_questions(request):
     questions = Question.objects.filter(is_approved=True).select_related('user', 'answered_by')
     return Response(QuestionSerializer(questions, many=True).data)
@@ -136,7 +136,7 @@ def api_ask_question(request):
 
 
 @api_view(['GET'])
-@permission_classes([AllowAny])
+@permission_classes([IsAuthenticated])
 def api_polls(request):
     polls = Poll.objects.filter(is_active=True).prefetch_related('choices')
     return Response(PollSerializer(polls, many=True, context={'request': request}).data)

@@ -16,11 +16,14 @@ export default function Landing() {
 
   useEffect(() => {
     api.get('/climate/overview/').then(res => setClimateOverview(res.data)).catch(() => {});
-    api.get('/research/papers/').then(res => setPapers(res.data.slice(0, 3))).catch(() => {});
-    api.get('/events/').then(res => setEvents(res.data.slice(0, 3))).catch(() => {});
-    api.get('/community/communities/').then(res => setCommunities(res.data.slice(0, 3))).catch(() => {});
-    api.get('/news/').then(res => setNews(res.data.slice(0, 2))).catch(() => {});
-    api.get('/observatory/stations/').then(res => setStationsCount(res.data.length)).catch(() => {});
+    api.get('/public/landing/').then(res => {
+      const d = res.data || {};
+      setPapers(d.papers || []);
+      setEvents(d.events || []);
+      setCommunities(d.communities || []);
+      setNews(d.news || []);
+      setStationsCount(d.stations_count || 0);
+    }).catch(() => {});
   }, []);
 
   return (

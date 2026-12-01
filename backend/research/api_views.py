@@ -8,7 +8,7 @@ from .serializers import CategorySerializer, PaperListSerializer, PaperDetailSer
 
 
 @api_view(['GET'])
-@permission_classes([AllowAny])
+@permission_classes([IsAuthenticated])
 def api_research_resources(request):
     qs = ResearchResource.objects.filter(status='published')
     region = request.GET.get('region')
@@ -42,7 +42,7 @@ def api_research_resources(request):
 
 
 @api_view(['GET'])
-@permission_classes([AllowAny])
+@permission_classes([IsAuthenticated])
 def api_research_resource_detail(request, resource_id):
     try:
         res = ResearchResource.objects.get(pk=resource_id, status='published')
@@ -52,7 +52,7 @@ def api_research_resource_detail(request, resource_id):
 
 
 @api_view(['GET'])
-@permission_classes([AllowAny])
+@permission_classes([IsAuthenticated])
 def api_research_resource_categories(request):
     return Response([
         'Arctic', 'Antarctic', 'Sea ice', 'Ice sheets',
@@ -61,14 +61,14 @@ def api_research_resource_categories(request):
 
 
 @api_view(['GET'])
-@permission_classes([AllowAny])
+@permission_classes([IsAuthenticated])
 def api_categories(request):
     cats = Category.objects.all()
     return Response(CategorySerializer(cats, many=True).data)
 
 
 @api_view(['GET'])
-@permission_classes([AllowAny])
+@permission_classes([IsAuthenticated])
 def api_papers(request):
     papers = Paper.objects.select_related('category').filter(status='published')
 
@@ -97,7 +97,7 @@ def api_papers(request):
 
 
 @api_view(['GET'])
-@permission_classes([AllowAny])
+@permission_classes([IsAuthenticated])
 def api_paper_detail(request, paper_id):
     try:
         paper = Paper.objects.select_related('category').get(pk=paper_id)

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { sanitizeRedirectPath } from '../utils/authRedirect';
 import { Globe2, AlertCircle, Shield } from 'lucide-react';
 
 export default function Login() {
@@ -10,16 +11,17 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const { user, login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const searchNext = new URLSearchParams(location.search).get('next');
+  const rawFrom = location.state?.from || searchNext || '';
 
   useEffect(() => {
     if (user) {
-      if (user.is_staff || user.is_superuser) {
-        navigate('/admin/dashboard', { replace: true });
-      } else {
-        navigate('/dashboard', { replace: true });
-      }
+      const target = sanitizeRedirectPath(rawFrom, user);
+      navigate(target, { replace: true });
     }
-  }, [user, navigate]);
+  }, [user, rawFrom, navigate]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -27,11 +29,8 @@ export default function Login() {
     setLoading(true);
     try {
       const data = await login(username, password);
-      if (data?.user?.is_staff || data?.user?.is_superuser) {
-        navigate('/admin/dashboard', { replace: true });
-      } else {
-        navigate('/dashboard', { replace: true });
-      }
+      const target = sanitizeRedirectPath(rawFrom, data?.user);
+      navigate(target, { replace: true });
     } catch (err) {
       setError(
         err.response?.data?.non_field_errors?.[0] ||
@@ -102,11 +101,18 @@ export default function Login() {
           </button>
         </form>
 
-        <div className="mt-6 text-center text-xs text-slate-400">
-          Don't have an account?{' '}
-          <Link to="/register" className="text-cyan-300 font-semibold hover:underline">
-            Register here
-          </Link>
+        <div className="mt-6 text-center text-xs text-slate-400 space-y-2">
+          <div>
+            Don&apos;t have an account?{' '}
+            <Link to="/register" state={{ from: rawFrom }} className="text-cyan-300 font-semibold hover:underline">
+              Register here
+            </Link>
+          </div>
+          <div>
+            <Link to="/" className="text-slate-400 hover:text-slate-200 hover:underline no-underline">
+              ← Return to Public Homepage
+            </Link>
+          </div>
         </div>
       </div>
     </div>

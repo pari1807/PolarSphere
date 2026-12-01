@@ -41,7 +41,7 @@ from .services.country_outlook_service import (
 # MODULE 2: GLOBAL CLIMATE DATASET LIBRARY
 # ─────────────────────────────────────────────────────────────────
 @api_view(['GET'])
-@permission_classes([AllowAny])
+@permission_classes([IsAuthenticated])
 def api_climate_datasets(request):
     qs = ClimateDataset.objects.filter(is_active=True)
     dtype = request.GET.get('type')
@@ -54,7 +54,7 @@ def api_climate_datasets(request):
 
 
 @api_view(['GET'])
-@permission_classes([AllowAny])
+@permission_classes([IsAuthenticated])
 def api_climate_dataset_detail(request, dataset_id):
     try:
         ds = ClimateDataset.objects.get(pk=dataset_id, is_active=True)
@@ -261,13 +261,13 @@ def api_lab_analyses(request):
 # MODULE 4: COUNTRY CLIMATE OUTLOOK & POLAR CONNECTIONS
 # ─────────────────────────────────────────────────────────────────
 @api_view(['GET'])
-@permission_classes([AllowAny])
+@permission_classes([IsAuthenticated])
 def api_outlook_countries(request):
     return Response(COUNTRIES)
 
 
 @api_view(['GET'])
-@permission_classes([AllowAny])
+@permission_classes([IsAuthenticated])
 def api_outlook_historical(request, country_code):
     lat = request.GET.get('lat')
     lon = request.GET.get('lon')
@@ -278,7 +278,7 @@ def api_outlook_historical(request, country_code):
 
 
 @api_view(['GET'])
-@permission_classes([AllowAny])
+@permission_classes([IsAuthenticated])
 def api_outlook_seasonal(request, country_code):
     lat = request.GET.get('lat')
     lon = request.GET.get('lon')
@@ -289,7 +289,7 @@ def api_outlook_seasonal(request, country_code):
 
 
 @api_view(['GET'])
-@permission_classes([AllowAny])
+@permission_classes([IsAuthenticated])
 def api_outlook_projections(request, country_code):
     scenario = request.GET.get('scenario', 'ssp585')
     period = request.GET.get('period', '2050s')
@@ -300,7 +300,7 @@ def api_outlook_projections(request, country_code):
 
 
 @api_view(['GET'])
-@permission_classes([AllowAny])
+@permission_classes([IsAuthenticated])
 def api_outlook_polar_connections(request, country_code):
     data = get_country_polar_connections(country_code)
     if data.get('error'):
@@ -309,7 +309,7 @@ def api_outlook_polar_connections(request, country_code):
 
 
 @api_view(['POST', 'GET'])
-@permission_classes([AllowAny])
+@permission_classes([IsAuthenticated])
 def api_outlook_report(request, country_code):
     scenario = request.data.get('scenario') if request.method == 'POST' else request.GET.get('scenario', 'ssp585')
     period = request.data.get('period') if request.method == 'POST' else request.GET.get('period', '2050s')

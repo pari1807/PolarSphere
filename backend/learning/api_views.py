@@ -11,7 +11,7 @@ from .serializers import (
 
 
 @api_view(['GET'])
-@permission_classes([AllowAny])
+@permission_classes([IsAuthenticated])
 def api_topics(request):
     topics = Topic.objects.filter(is_published=True)
     level = request.GET.get('level')
@@ -21,7 +21,7 @@ def api_topics(request):
 
 
 @api_view(['GET'])
-@permission_classes([AllowAny])
+@permission_classes([IsAuthenticated])
 def api_topic_detail(request, topic_id):
     try:
         topic = Topic.objects.get(pk=topic_id)
@@ -31,7 +31,7 @@ def api_topic_detail(request, topic_id):
 
 
 @api_view(['GET'])
-@permission_classes([AllowAny])
+@permission_classes([IsAuthenticated])
 def api_quiz_questions(request, topic_id):
     try:
         quiz = Quiz.objects.get(topic_id=topic_id)

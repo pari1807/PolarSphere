@@ -1,6 +1,7 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { sanitizeRedirectPath } from '../utils/authRedirect';
 import { Globe2, AlertCircle } from 'lucide-react';
 
 export default function Register() {
@@ -14,8 +15,18 @@ export default function Register() {
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const { register } = useAuth();
+  const { user, register } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  const searchNext = new URLSearchParams(location.search).get('next');
+  const rawFrom = location.state?.from || searchNext || '';
+
+  useEffect(() => {
+    if (user) {
+      navigate(sanitizeRedirectPath(rawFrom, user), { replace: true });
+    }
+  }, [user, rawFrom, navigate]);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -26,8 +37,8 @@ export default function Register() {
     setError('');
     setLoading(true);
     try {
-      await register(formData);
-      navigate('/dashboard');
+      const res = await register(formData);
+      navigate(sanitizeRedirectPath(rawFrom, res?.user), { replace: true });
     } catch (err) {
       const data = err.response?.data;
       if (typeof data === 'object') {
@@ -147,11 +158,18 @@ export default function Register() {
           </button>
         </form>
 
-        <div className="mt-6 text-center text-xs text-slate-400">
-          Already have an account?{' '}
-          <Link to="/login" className="text-cyan-300 font-semibold hover:underline">
-            Sign in here
-          </Link>
+        <div className="mt-6 text-center text-xs text-slate-400 space-y-2">
+          <div>
+            Already have an account?{' '}
+            <Link to="/login" state={{ from: rawFrom }} className="text-cyan-300 font-semibold hover:underline">
+              Sign in here
+            </Link>
+          </div>
+          <div>
+            <Link to="/" className="text-slate-400 hover:text-slate-200 hover:underline no-underline">
+              ← Return to Public Homepage
+            </Link>
+          </div>
         </div>
       </div>
     </div>

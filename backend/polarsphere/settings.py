@@ -1,6 +1,8 @@
 import os
+import sys
 from pathlib import Path
 import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 # Build paths inside backend/ like this: BASE_DIR / 'subdir'.
@@ -10,14 +12,21 @@ FRONTEND_DIST_DIR = BASE_DIR.parent / 'frontend' / 'dist'
 # Load environment variables from backend/.env
 load_dotenv(BASE_DIR / '.env')
 
-# Core security settings
-SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-polarsphere-dev-key-change-in-production-x7q9#z$v')
+# Core environment & security settings
 DEBUG = os.getenv('DEBUG', 'True') == 'True'
+ENVIRONMENT = os.getenv('DJANGO_ENV', 'development' if DEBUG else 'production').strip().lower()
+IS_TESTING = 'test' in sys.argv
+IS_PRODUCTION = (ENVIRONMENT == 'production' or not DEBUG) and not IS_TESTING
+
+SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-polarsphere-dev-key-change-in-production-x7q9#z$v')
+if IS_PRODUCTION and SECRET_KEY.startswith('django-insecure-'):
+    raise ImproperlyConfigured('SECRET_KEY must be set to a strong production value when running in production.')
+
 ALLOWED_HOSTS = [
     h.strip()
     for h in os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
     if h.strip()
-] + (['testserver'] if DEBUG else [])
+] + (['testserver'] if (DEBUG or IS_TESTING) else [])
 
 # Application definition
 INSTALLED_APPS = [
@@ -75,13 +84,37 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'polarsphere.wsgi.application'
 
-# Database: uses DATABASE_URL in production (e.g. PostgreSQL) or local backend/db.sqlite3
-DATABASES = {
-    'default': dj_database_url.config(
-        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
-        conn_max_age=600,
-    )
-}
+# Database: SQLite for local development; strictly requires Neon PostgreSQL in production
+_RAW_DATABASE_URL = os.getenv('DATABASE_URL', '').strip()
+_IS_COLLECTSTATIC = 'collectstatic' in sys.argv
+
+if IS_PRODUCTION and not _IS_COLLECTSTATIC:
+    if not _RAW_DATABASE_URL:
+        raise ImproperlyConfigured(
+            'DATABASE_URL must be configured with Neon PostgreSQL in production. Refusing to fall back to SQLite.'
+        )
+    if _RAW_DATABASE_URL.startswith('sqlite'):
+        raise ImproperlyConfigured(
+            'SQLite is disabled in production. Configure DATABASE_URL for PostgreSQL.'
+        )
+
+if _RAW_DATABASE_URL:
+    _is_pg = _RAW_DATABASE_URL.startswith(('postgres://', 'postgresql://'))
+    DATABASES = {
+        'default': dj_database_url.parse(
+            _RAW_DATABASE_URL,
+            conn_max_age=int(os.getenv('DB_CONN_MAX_AGE', '600')),
+            conn_health_checks=True,
+            ssl_require=_is_pg and (IS_PRODUCTION or 'sslmode=require' in _RAW_DATABASE_URL),
+        )
+    }
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
 
 # Custom User Model
 AUTH_USER_MODEL = 'accounts.User'
@@ -107,13 +140,19 @@ TIME_ZONE = 'UTC'
 USE_I18N = True
 USE_TZ = True
 
-# Static & Media files
+# Static & Media files (local filesystem in dev; persistent disk/cloud storage configurable in prod)
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+MEDIA_STORAGE_BACKEND = os.getenv(
+    'MEDIA_STORAGE_BACKEND',
+    'django.core.files.storage.FileSystemStorage',
+)
+
 STORAGES = {
     'default': {
-        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+        'BACKEND': MEDIA_STORAGE_BACKEND,
     },
     'staticfiles': {
         'BACKEND': (
@@ -124,8 +163,8 @@ STORAGES = {
     },
 }
 
-MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+MEDIA_URL = os.getenv('MEDIA_URL', '/media/')
+MEDIA_ROOT = Path(os.getenv('MEDIA_ROOT', str(BASE_DIR / 'media')))
 
 # CORS & CSRF Configuration (Explicit Origins Only — never Allow-All in production)
 _DEFAULT_ORIGINS = 'http://localhost:5173,http://127.0.0.1:5173,http://localhost:8000,http://127.0.0.1:8000'
@@ -181,5 +220,39 @@ REST_FRAMEWORK = {
 LOGIN_URL = '/accounts/login/'
 LOGIN_REDIRECT_URL = '/dashboard/'
 LOGOUT_REDIRECT_URL = '/'
+
+# Production & Security Logging (never logs secrets or DB credentials)
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'standard': {
+            'format': '[{levelname}] {asctime} {name}: {message}',
+            'style': '{',
+        },
+    },
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+            'formatter': 'standard',
+        },
+    },
+    'root': {
+        'handlers': ['console'],
+        'level': 'WARNING' if IS_PRODUCTION else 'INFO',
+    },
+    'loggers': {
+        'django': {
+            'handlers': ['console'],
+            'level': os.getenv('DJANGO_LOG_LEVEL', 'INFO' if DEBUG else 'WARNING'),
+            'propagate': False,
+        },
+        'django.request': {
+            'handlers': ['console'],
+            'level': 'WARNING',
+            'propagate': False,
+        },
+    },
+}
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
