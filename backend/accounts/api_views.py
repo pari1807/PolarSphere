@@ -73,6 +73,7 @@ def api_update_profile(request):
 @permission_classes([IsAuthenticated])
 def api_user_dashboard(request):
     """Returns live database-backed activity and latest published updates for the user dashboard."""
+    from django.db.models import Count, Q
     from research.models import Bookmark, Paper
     from events.models import Registration, Event
     from community.models import Community, CommunityMembership
@@ -128,9 +129,11 @@ def api_user_dashboard(request):
             'id': c.id,
             'name': c.name,
             'category': c.category,
-            'members_count': c.memberships.filter(status='approved').count(),
+            'members_count': c.approved_members,
         }
-        for c in Community.objects.filter(is_published=True).order_by('-created_at')[:4]
+        for c in Community.objects.filter(is_published=True)
+        .annotate(approved_members=Count('memberships', filter=Q(memberships__status='approved')))
+        .order_by('-created_at')[:4]
     ]
     latest_papers = [
         {

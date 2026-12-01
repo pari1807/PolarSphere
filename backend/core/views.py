@@ -8,6 +8,8 @@ from observatory.models import Station
 
 import os
 from django.conf import settings
+from django.core.cache import cache
+from django.db.models import Count, Q
 from django.http import HttpResponse, JsonResponse
 from django.views.static import serve
 from rest_framework.decorators import api_view, permission_classes
@@ -26,12 +28,22 @@ def api_health_ping(request):
 @permission_classes([AllowAny])
 def api_public_landing(request):
     """Public read-only summary data for the unauthenticated PolarSphere homepage."""
-    news_items = NewsItem.objects.filter(is_published=True).order_by('-published_date', '-id')[:2]
-    papers_qs = Paper.objects.select_related('category').filter(status='published')[:3]
-    events_qs = Event.objects.filter(is_published=True).exclude(status='draft')[:3]
-    communities_qs = Community.objects.filter(is_published=True)[:3]
+    force_refresh = request.GET.get('refresh') == '1'
+    if not force_refresh:
+        cached = cache.get('public_landing_payload')
+        if cached is not None:
+            return Response(cached)
 
-    return Response({
+    news_items = list(NewsItem.objects.filter(is_published=True).order_by('-published_date', '-id')[:2])
+    papers_qs = list(Paper.objects.select_related('category').filter(status='published')[:3])
+    events_qs = list(Event.objects.filter(is_published=True).exclude(status='draft')[:3])
+    communities_qs = list(
+        Community.objects.filter(is_published=True).annotate(
+            approved_members=Count('memberships', filter=Q(memberships__status='approved'))
+        )[:3]
+    )
+
+    payload = {
         'stations_count': Station.objects.filter(is_active=True).count(),
         'news': [{
             'id': n.id,
@@ -61,10 +73,12 @@ def api_public_landing(request):
             'id': c.id,
             'name': c.name,
             'category': c.category,
-            'members_count': c.memberships.filter(status='approved').count(),
+            'members_count': c.approved_members,
             'description': c.description,
         } for c in communities_qs],
-    })
+    }
+    cache.set('public_landing_payload', payload, timeout=60)
+    return Response(payload)
 
 
 def serve_protected_lab_media(request, path):

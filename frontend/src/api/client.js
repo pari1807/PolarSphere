@@ -18,6 +18,7 @@ export function resolveBackendUrl(path) {
 const api = axios.create({
   baseURL: API_BASE_URL,
   withCredentials: true,
+  timeout: 25000,
   headers: { 'Content-Type': 'application/json' },
 });
 

@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Compass, ArrowRight, CheckCircle2, Calendar, Users, Bell, Radio
+  Compass, ArrowRight, CheckCircle2, Calendar, Users, Bell, Radio, RefreshCw
 } from 'lucide-react';
 import api from '../api/client';
 
@@ -13,18 +13,27 @@ export default function Landing() {
   const [news, setNews] = useState([]);
   const [stationsCount, setStationsCount] = useState(0);
   const [activePoleTab, setActivePoleTab] = useState('arctic');
+  const [refreshing, setRefreshing] = useState(false);
+
+  const loadLandingData = useCallback((bypassCache = false) => {
+    const q = bypassCache ? '?refresh=1' : '';
+    if (bypassCache) setRefreshing(true);
+    Promise.all([
+      api.get(`/climate/overview/${q}`).then(res => setClimateOverview(res.data)).catch(() => {}),
+      api.get(`/public/landing/${q}`).then(res => {
+        const d = res.data || {};
+        setPapers(d.papers || []);
+        setEvents(d.events || []);
+        setCommunities(d.communities || []);
+        setNews(d.news || []);
+        setStationsCount(d.stations_count || 0);
+      }).catch(() => {}),
+    ]).finally(() => setRefreshing(false));
+  }, []);
 
   useEffect(() => {
-    api.get('/climate/overview/').then(res => setClimateOverview(res.data)).catch(() => {});
-    api.get('/public/landing/').then(res => {
-      const d = res.data || {};
-      setPapers(d.papers || []);
-      setEvents(d.events || []);
-      setCommunities(d.communities || []);
-      setNews(d.news || []);
-      setStationsCount(d.stations_count || 0);
-    }).catch(() => {});
-  }, []);
+    loadLandingData(false);
+  }, [loadLandingData]);
 
   return (
     <div className="flex flex-col bg-[#07131F] text-slate-100">
@@ -45,6 +54,16 @@ export default function Landing() {
             <span className="text-amber-300">
               TEMP: {climateOverview?.temperature?.anomaly != null ? `+${climateOverview.temperature.anomaly}°C` : '+1.19°C'}
             </span>
+            <button
+              type="button"
+              onClick={() => loadLandingData(true)}
+              disabled={refreshing}
+              title="Refresh live data"
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-white/5 hover:bg-white/10 text-cyan-300 border border-white/10 cursor-pointer disabled:opacity-50"
+            >
+              <RefreshCw size={11} className={refreshing ? 'animate-spin' : ''} />
+              {refreshing ? 'Syncing...' : 'Refresh'}
+            </button>
           </div>
         </div>
       </div>

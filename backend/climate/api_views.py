@@ -1,3 +1,5 @@
+from django.core.cache import cache
+from django.utils import timezone
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -9,17 +11,12 @@ from .serializers import (
 from .services.noaa_service import sync_temperature_readings_to_db
 
 
-def _ensure_temperature_readings():
-    if not TemperatureReading.objects.exists():
-        sync_temperature_readings_to_db(years_back=45)
+def _ensure_temperature_readings(force_refresh=False):
+    if force_refresh or not TemperatureReading.objects.exists():
+        sync_temperature_readings_to_db(years_back=45, force_refresh=force_refresh)
 
 
-@api_view(['GET'])
-@permission_classes([AllowAny])
-def api_climate_overview(request):
-    """Summary stats for climate dashboard hero cards."""
-    _ensure_temperature_readings()
-
+def _build_climate_overview():
     arctic = SeaIceReading.objects.filter(hemisphere='north').order_by('-date').first()
     antarctic = SeaIceReading.objects.filter(hemisphere='south').order_by('-date').first()
     temp = (
@@ -29,7 +26,7 @@ def api_climate_overview(request):
     arctic_temp = TemperatureReading.objects.filter(region='arctic').order_by('-year', '-month').first()
     sources = DataSourceLog.objects.count()
 
-    return Response({
+    return {
         'arctic_ice': {
             'extent': arctic.extent_million_sq_km if arctic else None,
             'date': arctic.date if arctic else None,
@@ -48,6 +45,38 @@ def api_climate_overview(request):
             'arctic_anomaly': arctic_temp.anomaly_celsius if arctic_temp else None,
         },
         'data_sources_count': sources,
+        'refreshed_at': timezone.now().isoformat(),
+    }
+
+
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def api_climate_overview(request):
+    """Summary stats for climate dashboard hero cards (cached briefly to eliminate Neon RTT latency)."""
+    force_refresh = request.GET.get('refresh') == '1'
+    if not force_refresh:
+        cached = cache.get('climate_overview_payload')
+        if cached is not None:
+            return Response(cached)
+
+    _ensure_temperature_readings(force_refresh=False)
+    payload = _build_climate_overview()
+    cache.set('climate_overview_payload', payload, timeout=120)
+    return Response(payload)
+
+
+@api_view(['POST'])
+@permission_classes([IsAuthenticated])
+def api_climate_refresh(request):
+    """Forces a fresh live sync from NASA GISTEMP and refreshes cached telemetry."""
+    synced_count = sync_temperature_readings_to_db(years_back=45, force_refresh=True)
+    cache.delete('climate_overview_payload')
+    cache.delete('public_landing_payload')
+    payload = _build_climate_overview()
+    cache.set('climate_overview_payload', payload, timeout=120)
+    return Response({
+        'synced_records': synced_count,
+        'overview': payload,
     })
 
 

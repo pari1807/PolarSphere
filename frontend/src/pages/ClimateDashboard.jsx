@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
   LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, ReferenceLine
 } from 'recharts';
+import { RefreshCw } from 'lucide-react';
 import api from '../api/client';
 
 export default function ClimateDashboard() {
@@ -13,11 +14,17 @@ export default function ClimateDashboard() {
   const [sources, setSources] = useState([]);
   const [loading, setLoading] = useState(true);
   const [tempLoading, setTempLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
 
-  useEffect(() => {
-    api.get('/climate/overview/').then(res => setOverview(res.data)).catch(() => {});
+  const loadHeaderData = useCallback((bypassCache = false) => {
+    const q = bypassCache ? '?refresh=1' : '';
+    api.get(`/climate/overview/${q}`).then(res => setOverview(res.data)).catch(() => {});
     api.get('/climate/sources/').then(res => setSources(res.data)).catch(() => {});
   }, []);
+
+  useEffect(() => {
+    loadHeaderData(false);
+  }, [loadHeaderData]);
 
   useEffect(() => {
     setTempLoading(true);
@@ -35,6 +42,26 @@ export default function ClimateDashboard() {
       .finally(() => setLoading(false));
   }, [hemisphere]);
 
+  const handleRefreshTelemetry = async () => {
+    setRefreshing(true);
+    try {
+      const res = await api.post('/climate/refresh/');
+      if (res.data?.overview) setOverview(res.data.overview);
+      const [iceRes, tempRes, srcRes] = await Promise.all([
+        api.get(`/climate/sea-ice/?hemisphere=${hemisphere}`),
+        api.get(`/climate/temperature/?region=${tempRegion}`),
+        api.get('/climate/sources/'),
+      ]);
+      setSeaIceData(iceRes.data?.readings || []);
+      setTempData(tempRes.data?.readings || []);
+      setSources(srcRes.data || []);
+    } catch {
+      loadHeaderData(true);
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
   const regionDescriptions = {
     global: 'Global annual surface temperature anomaly relative to the 1951–1980 baseline (°C).',
     arctic: 'Arctic Circle (64°N–90°N) warming — showing polar amplification warming ~2–3× faster than the global mean.',
@@ -43,12 +70,23 @@ export default function ClimateDashboard() {
 
   return (
     <div className="max-w-6xl mx-auto px-6 py-10 space-y-8">
-      <div>
-        <span className="text-xs font-mono uppercase tracking-wider text-cyan-400">Cryosphere Telemetry</span>
-        <h1 className="text-3xl font-bold text-white mt-1">Cryosphere & Climate Intelligence</h1>
-        <p className="text-sm text-slate-400 mt-1">
-          Observed sea-ice extents and surface temperature anomalies sourced from NASA GISS, NASA Earthdata, Copernicus CDS, and NSIDC.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span className="text-xs font-mono uppercase tracking-wider text-cyan-400">Cryosphere Telemetry</span>
+          <h1 className="text-3xl font-bold text-white mt-1">Cryosphere & Climate Intelligence</h1>
+          <p className="text-sm text-slate-400 mt-1">
+            Observed sea-ice extents and surface temperature anomalies sourced from NASA GISS, NASA Earthdata, Copernicus CDS, and NSIDC.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={handleRefreshTelemetry}
+          disabled={refreshing}
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#168C91] hover:bg-[#14797E] text-white text-xs font-semibold cursor-pointer disabled:opacity-60 transition-colors shrink-0"
+        >
+          <RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} />
+          {refreshing ? 'Syncing Live Feeds...' : 'Refresh Telemetry'}
+        </button>
       </div>
 
       {/* KPI Highlights */}

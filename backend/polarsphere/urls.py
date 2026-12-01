@@ -63,6 +63,7 @@ urlpatterns = [
 
     # Climate & Scientific Libraries / Labs / Country Outlook
     path('api/climate/overview/', climate_api.api_climate_overview, name='api_climate_overview'),
+    path('api/climate/refresh/', climate_api.api_climate_refresh, name='api_climate_refresh'),
     path('api/climate/sea-ice/', climate_api.api_sea_ice, name='api_sea_ice'),
     path('api/climate/temperature/', climate_api.api_temperature, name='api_temperature'),
     path('api/climate/sources/', climate_api.api_data_sources, name='api_data_sources'),

@@ -100,14 +100,24 @@ if IS_PRODUCTION and not _IS_COLLECTSTATIC:
 
 if _RAW_DATABASE_URL:
     _is_pg = _RAW_DATABASE_URL.startswith(('postgres://', 'postgresql://'))
+    _is_neon_pooler = '-pooler.' in _RAW_DATABASE_URL
     DATABASES = {
         'default': dj_database_url.parse(
             _RAW_DATABASE_URL,
-            conn_max_age=int(os.getenv('DB_CONN_MAX_AGE', '600')),
+            conn_max_age=int(os.getenv('DB_CONN_MAX_AGE', '300')),
             conn_health_checks=True,
             ssl_require=_is_pg and (IS_PRODUCTION or 'sslmode=require' in _RAW_DATABASE_URL),
         )
     }
+    if _is_pg:
+        _opts = DATABASES['default'].setdefault('OPTIONS', {})
+        _opts.setdefault('connect_timeout', 15)
+        _opts.setdefault('keepalives', 1)
+        _opts.setdefault('keepalives_idle', 30)
+        _opts.setdefault('keepalives_interval', 10)
+        _opts.setdefault('keepalives_count', 5)
+        if _is_neon_pooler:
+            DATABASES['default']['DISABLE_SERVER_SIDE_CURSORS'] = True
 else:
     DATABASES = {
         'default': {
