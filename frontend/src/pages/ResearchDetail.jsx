@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Bookmark, Download } from 'lucide-react';
-import api from '../api/client';
+import api, { resolveBackendUrl } from '../api/client';
 
 export default function ResearchDetail() {
   const { id } = useParams();
@@ -49,7 +49,7 @@ export default function ResearchDetail() {
 
       <div className="bg-[#0B1C2D] rounded-2xl border border-white/10 p-8 shadow-xl">
         {paper.cover_image && (
-          <img src={paper.cover_image} alt={paper.title} className="w-full max-h-64 object-cover rounded-xl mb-6 border border-white/10" />
+          <img src={resolveBackendUrl(paper.cover_image)} alt={paper.title} className="w-full max-h-64 object-cover rounded-xl mb-6 border border-white/10" />
         )}
 
         <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
@@ -59,7 +59,7 @@ export default function ResearchDetail() {
           <div className="flex gap-2">
             {paper.pdf_file && (
               <a
-                href={paper.pdf_file}
+                href={resolveBackendUrl(paper.pdf_file)}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#168C91] hover:bg-[#14797E] text-white text-xs font-semibold no-underline transition-colors"

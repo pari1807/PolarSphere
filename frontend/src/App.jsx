@@ -61,6 +61,7 @@ export default function App() {
             <Route path="/learning" element={<LearningHub />} />
             <Route path="/learning/:id" element={<TopicDetail />} />
             <Route path="/profile" element={<Profile />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
 
           {/* Separate Admin Control Center */}

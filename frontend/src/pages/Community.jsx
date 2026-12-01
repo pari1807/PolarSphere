@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { MessageSquare, HelpCircle, Users, Vote, Send, Plus } from 'lucide-react';
-import api from '../api/client';
+import api, { resolveBackendUrl } from '../api/client';
 
 export default function Community() {
   const [communities, setCommunities] = useState([]);
@@ -98,7 +98,7 @@ export default function Community() {
               <div key={c.id} className="bg-[#0B1C2D] rounded-xl border border-white/10 hover:border-cyan-400/40 p-5 flex flex-col justify-between transition-colors">
                 <div>
                   {c.cover_image && (
-                    <img src={c.cover_image} alt={c.name} className="w-full h-32 object-cover rounded-lg mb-3 border border-white/10" />
+                    <img src={resolveBackendUrl(c.cover_image)} alt={c.name} className="w-full h-32 object-cover rounded-lg mb-3 border border-white/10" />
                   )}
                   <span className="px-2.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 text-[10px] font-mono uppercase">
                     {c.category}

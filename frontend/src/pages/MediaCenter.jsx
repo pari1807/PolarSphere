@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Camera, Video, Compass, Bell } from 'lucide-react';
-import api from '../api/client';
+import api, { resolveBackendUrl } from '../api/client';
 
 export default function MediaCenter() {
   const [photos, setPhotos] = useState([]);
@@ -80,7 +80,7 @@ export default function MediaCenter() {
           {stories.map(story => (
             <div key={story.id} className="bg-[#0B1C2D] rounded-xl border border-white/10 overflow-hidden p-6">
               {story.hero_image && (
-                <img src={story.hero_image} alt={story.title} className="w-full h-44 object-cover rounded-lg mb-4 border border-white/10" />
+                <img src={resolveBackendUrl(story.hero_image)} alt={story.title} className="w-full h-44 object-cover rounded-lg mb-4 border border-white/10" />
               )}
               <span className="text-xs font-mono uppercase tracking-wider text-cyan-300">{story.expedition_name}</span>
               <h3 className="text-xl font-bold text-white mt-2 mb-2">{story.title}</h3>
@@ -108,7 +108,7 @@ export default function MediaCenter() {
           <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-6">
             {photos.map(p => (
               <div key={p.id} className="bg-[#0B1C2D] rounded-xl border border-white/10 overflow-hidden">
-                {p.image && <img src={p.image} alt={p.title} className="w-full h-44 object-cover border-b border-white/10" />}
+                {p.image && <img src={resolveBackendUrl(p.image)} alt={p.title} className="w-full h-44 object-cover border-b border-white/10" />}
                 <div className="p-4">
                   <h4 className="font-semibold text-sm text-white">{p.title}</h4>
                   <p className="text-xs text-slate-400 mt-1">{p.location || 'Polar Region'} · {p.photographer}</p>

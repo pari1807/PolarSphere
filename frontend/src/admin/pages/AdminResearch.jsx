@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import {
   Plus, Search, FileText, CheckCircle, Archive, Edit3, Trash2, X, Upload, Eye
 } from 'lucide-react';
-import api from '../../api/client';
+import api, { resolveBackendUrl } from '../../api/client';
 
 const EMPTY_FORM = {
   title: '',
@@ -192,7 +192,7 @@ export default function AdminResearch() {
                       {p.authors} · {p.year} {p.doi && `· DOI: ${p.doi}`}
                     </div>
                     {p.pdf_file && (
-                      <a href={p.pdf_file} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[10px] text-cyan-300 mt-1 hover:underline">
+                      <a href={resolveBackendUrl(p.pdf_file)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[10px] text-cyan-300 mt-1 hover:underline">
                         <FileText size={11} /> PDF Attached
                       </a>
                     )}

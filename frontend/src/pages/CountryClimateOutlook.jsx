@@ -7,7 +7,7 @@ import {
 import {
   Globe2, Download, Thermometer, CloudRain, Compass, ExternalLink, AlertCircle, Search
 } from 'lucide-react';
-import api from '../api/client';
+import api, { resolveApiUrl } from '../api/client';
 
 function FlyToCountry({ lat, lon }) {
   const map = useMap();
@@ -81,7 +81,7 @@ export default function CountryClimateOutlook() {
         </div>
 
         <a
-          href={`/api/climate-outlook/${selectedCode}/report/?scenario=${scenario}&period=${period}`}
+          href={resolveApiUrl(`/climate-outlook/${selectedCode}/report/?scenario=${scenario}&period=${period}`)}
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#168C91] hover:bg-[#14797E] text-white text-xs font-semibold no-underline shrink-0 shadow-lg"
         >
           <Download size={15} /> Generate Country Climate Report (PDF)

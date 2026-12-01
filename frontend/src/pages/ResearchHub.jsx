@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Search, FileText, Eye } from 'lucide-react';
-import api from '../api/client';
+import api, { resolveBackendUrl } from '../api/client';
 
 export default function ResearchHub() {
   const [papers, setPapers] = useState([]);
@@ -91,7 +91,7 @@ export default function ResearchHub() {
             <div key={paper.id} className="bg-[#0B1C2D] rounded-xl border border-white/10 hover:border-cyan-400/40 p-6 flex flex-col justify-between transition-colors">
               <div>
                 {paper.cover_image && (
-                  <img src={paper.cover_image} alt={paper.title} className="w-full h-40 object-cover rounded-lg mb-4 border border-white/10" />
+                  <img src={resolveBackendUrl(paper.cover_image)} alt={paper.title} className="w-full h-40 object-cover rounded-lg mb-4 border border-white/10" />
                 )}
                 <div className="flex items-center justify-between mb-3">
                   <span className="px-2.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 text-xs font-mono uppercase">
