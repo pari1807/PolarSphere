@@ -9,12 +9,22 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [slowNotice, setSlowNotice] = useState(false);
   const { user, login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
   const searchNext = new URLSearchParams(location.search).get('next');
   const rawFrom = location.state?.from || searchNext || '';
+
+  useEffect(() => {
+    if (!loading) {
+      setSlowNotice(false);
+      return undefined;
+    }
+    const timer = setTimeout(() => setSlowNotice(true), 3500);
+    return () => clearTimeout(timer);
+  }, [loading]);
 
   useEffect(() => {
     if (user) {
@@ -99,6 +109,11 @@ export default function Login() {
             <Shield size={16} />
             {loading ? 'Authenticating...' : 'Sign In'}
           </button>
+          {slowNotice && (
+            <p className="text-[11px] text-cyan-300/80 text-center font-mono">
+              Waking cloud backend server (first request after idle can take 20–40s)...
+            </p>
+          )}
         </form>
 
         <div className="mt-6 text-center text-xs text-slate-400 space-y-2">

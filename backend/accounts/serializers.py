@@ -34,10 +34,10 @@ class UserProfileSerializer(serializers.ModelSerializer):
         ]
 
     def get_bookmarks_count(self, obj):
-        return obj.bookmarks.count()
+        return getattr(obj, '_bookmarks_count', None) if hasattr(obj, '_bookmarks_count') else obj.bookmarks.count()
 
     def get_registrations_count(self, obj):
-        return obj.event_registrations.count()
+        return getattr(obj, '_registrations_count', None) if hasattr(obj, '_registrations_count') else obj.event_registrations.count()
 
 
 class RegisterSerializer(serializers.Serializer):

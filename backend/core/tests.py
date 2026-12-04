@@ -186,6 +186,11 @@ class PolarSpherePortalTests(TestCase):
         self.assertEqual(login_res.status_code, 200)
         token = login_res.json().get('token')
         self.assertTrue(token)
+        self.assertEqual(len(token.split('.')), 3)
+        from accounts.authentication import verify_jwt_claims
+        claims = verify_jwt_claims(token)
+        self.assertIsNotNone(claims)
+        self.assertEqual(claims['username'], 'test_scientist')
 
         # Simulate browser blocking third-party cookies across domains on refresh
         cookieless_client = Client()

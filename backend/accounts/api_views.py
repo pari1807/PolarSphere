@@ -2,7 +2,8 @@ from rest_framework import status as drf_status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
-from django.contrib.auth import login, logout
+from django.contrib.auth import get_user_model, login, logout
+from django.db.models import Count
 from django.middleware.csrf import get_token
 from django.views.decorators.csrf import ensure_csrf_cookie
 from .authentication import issue_auth_token
@@ -25,7 +26,7 @@ def api_register(request):
     user = serializer.save()
     login(request, user)
     return Response({
-        'user': UserProfileSerializer(user).data,
+        'user': _serialize_auth_user(user),
         'token': issue_auth_token(user),
         'csrfToken': get_token(request),
         'message': f'Welcome to PolarSphere, {user.username}!',
@@ -40,7 +41,7 @@ def api_login(request):
     user = serializer.validated_data['user']
     login(request, user)
     return Response({
-        'user': UserProfileSerializer(user).data,
+        'user': _serialize_auth_user(user),
         'token': issue_auth_token(user),
         'csrfToken': get_token(request),
         'message': 'Signed in successfully.',
@@ -54,6 +55,19 @@ def api_logout(request):
     return Response({'message': 'Signed out.', 'csrfToken': get_token(request)})
 
 
+def _serialize_auth_user(user):
+    User = get_user_model()
+    annotated = (
+        User.objects.filter(pk=user.pk)
+        .annotate(
+            _bookmarks_count=Count('bookmarks', distinct=True),
+            _registrations_count=Count('event_registrations', distinct=True),
+        )
+        .first()
+    ) or user
+    return UserProfileSerializer(annotated).data
+
+
 @api_view(['GET'])
 @permission_classes([AllowAny])
 @ensure_csrf_cookie
@@ -62,7 +76,7 @@ def api_me(request):
     if request.user.is_authenticated:
         return Response({
             'authenticated': True,
-            'user': UserProfileSerializer(request.user).data,
+            'user': _serialize_auth_user(request.user),
             'token': issue_auth_token(request.user),
             'csrfToken': token,
         })

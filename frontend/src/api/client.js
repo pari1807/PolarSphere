@@ -18,11 +18,12 @@ export function resolveBackendUrl(path) {
 const api = axios.create({
   baseURL: API_BASE_URL,
   withCredentials: true,
-  timeout: 25000,
+  timeout: 60000,
   headers: { 'Content-Type': 'application/json' },
 });
 
 const AUTH_TOKEN_KEY = 'polarsphere_auth_token';
+const AUTH_USER_KEY = 'polarsphere_auth_user';
 let cachedCsrfToken = null;
 let onUnauthorizedCallback = null;
 
@@ -34,9 +35,44 @@ export function getAuthToken() {
   }
 }
 
-export function setAuthToken(token) {
+export function decodeJwtUser(token) {
+  if (!token || token.split('.').length !== 3) return null;
+  try {
+    const b64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const pad = '='.repeat((4 - (b64.length % 4)) % 4);
+    const claims = JSON.parse(atob(b64 + pad));
+    if (!claims?.exp || claims.exp * 1000 <= Date.now()) return null;
+    return {
+      id: claims.id ?? Number(claims.sub),
+      username: claims.username,
+      email: claims.email || '',
+      role: claims.role || 'public',
+      role_display: claims.role_display || 'Member',
+      is_staff: Boolean(claims.is_staff),
+      is_superuser: Boolean(claims.is_superuser),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function getCachedAuthUser() {
+  const token = getAuthToken();
+  const jwtUser = decodeJwtUser(token);
+  if (!jwtUser) return null;
+  try {
+    const raw = localStorage.getItem(AUTH_USER_KEY);
+    if (raw) return { ...jwtUser, ...JSON.parse(raw) };
+  } catch {
+    // Fallback to decoded JWT claims
+  }
+  return jwtUser;
+}
+
+export function setAuthToken(token, userObj = null) {
   try {
     if (token) localStorage.setItem(AUTH_TOKEN_KEY, token);
+    if (userObj) localStorage.setItem(AUTH_USER_KEY, JSON.stringify(userObj));
   } catch {
     // Ignore storage quota / disabled storage errors
   }
@@ -46,6 +82,7 @@ export function clearAuthToken() {
   cachedCsrfToken = null;
   try {
     localStorage.removeItem(AUTH_TOKEN_KEY);
+    localStorage.removeItem(AUTH_USER_KEY);
   } catch {
     // Ignore storage errors
   }

@@ -1,16 +1,22 @@
 import { createContext, useContext, useState, useEffect } from 'react';
-import api, { clearAuthToken, setAuthToken, setUnauthorizedHandler } from '../api/client';
+import api, {
+  clearAuthToken,
+  getCachedAuthUser,
+  setAuthToken,
+  setUnauthorizedHandler,
+} from '../api/client';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [initialCachedUser] = useState(() => getCachedAuthUser());
+  const [user, setUser] = useState(initialCachedUser);
+  // Instant 0ms hydration when a valid unexpired JWT is stored locally
+  const [loading, setLoading] = useState(() => !initialCachedUser);
 
   useEffect(() => {
     setUnauthorizedHandler((status) => {
       if (status === 401 || status === 403) {
-        // Re-verify session silently; clears stale auth state if session expired
         api.get('/auth/me/')
           .then((res) => {
             if (!res.data?.authenticated) {
@@ -18,20 +24,18 @@ export function AuthProvider({ children }) {
               setUser(null);
             }
           })
-          .catch(() => {
-            clearAuthToken();
-            setUser(null);
-          });
+          .catch(() => {});
       }
     });
 
     api.get('/auth/me/')
       .then((res) => {
         if (res.data?.authenticated) {
-          if (res.data.token) setAuthToken(res.data.token);
+          if (res.data.token) setAuthToken(res.data.token, res.data.user);
           setUser(res.data.user);
         } else {
           clearAuthToken();
+          setUser(null);
         }
       })
       .catch(() => {})
@@ -42,14 +46,14 @@ export function AuthProvider({ children }) {
 
   const login = async (username, password) => {
     const res = await api.post('/auth/login/', { username, password });
-    if (res.data?.token) setAuthToken(res.data.token);
+    if (res.data?.token) setAuthToken(res.data.token, res.data.user);
     setUser(res.data.user);
     return res.data;
   };
 
   const register = async (data) => {
     const res = await api.post('/auth/register/', data);
-    if (res.data?.token) setAuthToken(res.data.token);
+    if (res.data?.token) setAuthToken(res.data.token, res.data.user);
     setUser(res.data.user);
     return res.data;
   };
@@ -65,6 +69,7 @@ export function AuthProvider({ children }) {
 
   const updateProfile = async (data) => {
     const res = await api.patch('/auth/profile/', data);
+    setAuthToken(null, res.data.user);
     setUser(res.data.user);
     return res.data;
   };
